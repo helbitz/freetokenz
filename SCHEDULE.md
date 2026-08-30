@@ -1,0 +1,641 @@
+# AI Hub — Master Project Schedule
+**Source:** `IDEA.md` v1.0 · **Date:** Aug 30, 2026 · **Stack:** Angular 22 + .NET 10 · **DB:** PostgreSQL · **Build:** Angular CLI 22, dotnet SDK 10, Playwright 1.62
+
+---
+
+## PHASE 0 — Project Foundation & Setup
+*Precedes all work. Establishes Angular + .NET repo, tooling, and architecture. This phase is heavier than a typical kickoff because Angular Universal, SSR, and the .NET backend must exist before any page is built.*
+
+**Verified tooling at setup:**
+- Node v24.15.0, npm 12.0.1, Angular CLI 22.0.4
+- .NET SDK 10.0.316, runtime 10.0.202
+- Playwright 1.62.1 (e2e)
+
+### 0.1 Monorepo Setup — Angular app + .NET solution + shared DTO package
+
+**Goal:** One repo. Angular frontend (Angular CLI 22). .NET 10 backend (Web API). A shared DTO contract that both consume, eliminating frontend-backend drift.
+
+- [ ] Initialize repo root with `.gitignore`, `.editorconfig`, `README.md`
+- [ ] Create folder layout:
+  ```
+  repo/
+  ├── src/
+  │   ├── web/                  # Angular app (ng generate application)
+  │   └── server/               # .NET solution (.sln)
+  │       ├── src/
+  │       │   └── AiHub.Api/    # ASP.NET Core Web API
+  │       ├── src/
+  │       │   └── AiHub.Domain/ # EF Core entities (versioned, NuGet package)
+  │       └── src/
+  │           └── AiHub.Shared/ # Shared DTOs, constants, result wrappers
+  ├── packages/
+  │   └── shared/               # TS shared types / generated Angular models
+  ├── docker-compose.yml
+  └── .github/
+  ```
+- [ ] `dotnet new sln` at repo root, add both projects
+- [ ] Configure ESLint + Prettier + TypeScript strict mode (Angular CLI default + strict)
+- [ ] Configure .NET linting (`dotnet format`, `dotnet format verify`)
+- [ ] Commit: repo skeleton with CI workflow placeholder
+
+### 0.2a EF Core Domain Model (§37) — the single source of truth
+
+**Goal:** The normalized data model from §37 lives in `.Domain` as EF Core entities. Everything — including the Angular TypeScript types — derives from this.
+
+- [ ] Create `AiHub.Domain` class library (.NET Standard 2.1 or net8.0)
+- [ ] Define all §37 core entities with proper relationships:
+  - `Model`, `ModelVersion`, `Provider`, `ProviderModel` (junction), `FreeOffer`
+  - `PricingPlan`, `PricingSnapshot`, `FreeTierSnapshot`
+  - `Capability`, `ModelCapability` (junction)
+  - `Hardware`, `Runtime`, `ModelFormat`, `Quantization`
+  - `Benchmark`, `BenchmarkResult`, `CommunityBenchmark`
+  - `Tutorial`, `NewsArticle`, `Tool`, `Agent`, `Review`
+  - `User`, `UserHardwareProfile`, `Watchlist`, `Alert`
+  - `ForumCategory`, `ForumThread`, `ForumPost`, `ChangeEvent`, `Source`
+- [ ] Configure EF Core relationships (one-to-many, many-to-many, owned entities for Value Objects like `FreeTier` per §7.1 JSON structure)
+- [ ] Seed migration + initial empty migration (`dotnet ef migrations add InitialCreate`)
+- [ ] Configure PostgreSQL provider: `Npgsql.EntityFrameworkCore.PostgreSQL`
+- [ ] Review generated migration SQL for inefficient joins/indexes on dense tables
+- [ ] Commit: domain model + initial migration
+
+### 0.2b Provenance schema (§38), change-event schema (§62), API design
+
+- [ ] `Source` entity per §38: URL, source type enum (Official provider / Official model card / GitHub / Documentation / Community submission / Independent benchmark / Automated discovery), dates (discovered, verified), verification method, reviewer/admin
+- [ ] `ChangeEvent` entity per §62 + §13: change type enum, date/time, old value, new value, source FK, confidence, manually verified flag
+- [ ] Change notification architecture plumbing per §62: `ChangeEvent → EventType → AffectedModelOrProvider → MatchingWatchlists → NotificationQueue → Email/Browser/Discord/Telegram`
+- [ ] Design REST API contract (DTO-first): define all endpoint shapes + pagination metadata + result wrapper (`ApiResponse<T>`)
+- [ ] `ApiResponse<T>` wrapper with data, pagination, freshness timestamp, provenance info
+- [ ] Commit: Source + ChangeEvent entities, API contract doc
+
+### 0.2c Storage path decision (§19, §49)
+
+- [ ] Decide: **Azure Blob** (production) + **MinIO** (local dev, S3-compatible) — chosen for direct-upload pattern (Angular → presigned URL → storage, bypassing app server)
+- [ ] Configure MinIO locally via Docker Compose
+- [ ] Build Angular upload component + .NET presigned URL controller
+- [ ] Commit: storage decision + MinIO config
+
+### 0.3a Angular Universal + pre-rendering config (§48, §49)
+
+**Goal:** SEO is a *major* project requirement (§48). The URL structure in §49 (`/free-ai/coding`, `/models/qwen3`, `/hardware/rtx-3090`) demands pre-rendered marketing + content pages.
+
+- [ ] `ng new web --ssr --routing --style=scss --strict` (Angular CLI 22)
+- [ ] Add `@angular/ssr` / `@nguniversal/express-engine` integration
+- [ ] Configure `withServerTransition()` + platform-browser-server setup
+- [ ] Set up pre-rendering config (`routes.ts` or `angular.json` pre-render routes) for:
+  - Homepage `/`
+  - `/free-ai`, `/free-ai/coding`, `/free-ai/vision`, `/free-ai/reasoning` (§49)
+  - `/compare`
+  - `/guides/*` (all tutorial slugs)
+  - `/models/*` (all model slugs)
+  - `/providers/*` (all provider slugs)
+  - `/hardware/*` (all hardware slugs)
+  - `/news/*`, `/community/benchmarks` (§49)
+- [ ] Implement TransferState pattern to hydrate server-fetched data on client
+- [ ] Configure canonical URL + meta tag service per §48 (unique title, meta description, structured data, canonical URL, updated date per page)
+- [ ] Verify pre-render output renders correct HTML in browser (no JS required)
+- [ ] Commit: Angular Universal + pre-rendering pipeline
+
+### 0.3b Angular Material + custom theme (§42, §43, §44)
+
+**Goal:** §42 targets a "developer tool + financial dashboard + AI research platform" feel. Angular Material provides the component foundation; a deep custom theme maps the §43 color system.
+
+- [ ] `ng add @angular/material` with prebuilt theme (M3, Express/Standalone)
+- [ ] Define design tokens in `src/styles.scss` custom properties:
+  - Color system per §43: green (free/available/increased/compatible), yellow (limited/unverified/expiring/estimated), red (removed/reduced/incompatible/error), blue/neutral (info/documentation/provider)
+  - Dark mode as first-class (§44): high contrast, comfortable code blocks, visible borders, avoid pure black
+  - Light mode paired
+- [ ] Build `StatusBadge`, `FreshnessBadge`, `VerificationBadge` components per §73 (with icon + text labels — never rely on color alone per §43)
+- [ ] Build `ModelCard`, `ProviderCard`, `FreeOfferCard` components per §73
+- [ ] Build base `Button`, `Card`, `Table`, `Input`, `Select`, `Modal`, `Tooltip`, `Toast` wrappers
+- [ ] Build empty-state + error-state templates per §76, §77
+- [ ] Typography scale, spacing system, border radius, dense-but-readable data table styles
+- [ ] Responsive grid per §45 (desktop/tablet/mobile breakpoints)
+- [ ] Accessibility baseline per §46 (semantic HTML, keyboard nav, focus states, ARIA, reduced motion)
+- [ ] Commit: design system + theme + base components
+
+### 0.4 Hangfire + SignalR + background job infrastructure (§39, §62, §13, §14)
+
+**Goal:** Background job infrastructure is required by §39 (automated ingestion), §13 (re-verification), §62 (notification queue), §14 (alerts), §54 (RSS). Wire it up in Phase 0 even if no jobs are scheduled yet.
+
+- [ ] Add to .NET solution:
+  - `Hangfire.AspNetCore` + `Hangfire.PostgreSql` (storage) + Hangfire dashboard
+  - `Hangfire.Console` / logging
+- [ ] Configure Hangfire with PostgreSQL storage + dashboard route (`/hangfire`)
+- [ ] Configure `IHostedService` pattern for lighter recurring tasks
+- [ ] Add `Microsoft.AspNetCore.SignalR` + `SignalR.AspNetCore` hub project
+  - `AlertHub` for real-time alert delivery (browser notifications) per §14, §62
+  - Client-side Angular SignalR service (ng.signalr or `@microsoft/signalr` js-client)
+- [ ] Background job types to register (initially empty queues):
+  - `ChangeDetectionJob` (§39, §13) — periodically re-verify pricing/free tiers
+  - `IngestionJob` (§39) — pull from provider sources
+  - `NotificationDispatchJob` (§62) — email + push
+  - `RssFeedJob` (§54) — generate RSS XML
+  - `BenchmarkProcessingJob` (§22) — process community submissions
+- [ ] Commit: Hangfire + SignalR infrastructure
+
+### 0.5 Testing framework (Angular Jest + Playwright + xUnit + TestContainer)
+
+- [ ] Angular unit tests: **Jest** (via `jest-preset-angular`) — not Karma
+- [ ] Angular component tests: TestBed-based standalone component host pattern
+- [ ] Angular e2e: **Playwright** (1.62.1 verified available) — configured against `http://localhost:4200` (dev) and pre-render output (prod)
+- [ ] .NET unit tests: **xUnit** with `Microsoft.AspNetCore.Mvc.Testing`
+- [ ] .NET integration tests: **TestContainers** for PostgreSQL (docker-based real DB)
+- [ ] .NET e2e: **Playwright** against running .NET app (combined with Angular)
+- [ ] E2E test suite covering the V1 workflow per §85:
+  - "I need a free AI coding model" → search → filter → compare → see limits → see verification → check local run → read guide → save to watchlist
+- [ ] Configure coverage reporting (Istanbul/NYC + Coverlet)
+- [ ] Commit: test framework + one smoke e2e test + one .NET integration test
+
+### 0.6 Angular lazy-loading skeleton + all §5 nav modules
+
+**Goal:** All 7 top-level nav sections from §5 are lazy-loaded feature modules from day one. Empty modules, but with routes, guards, and resolver patterns established.
+
+- [ ] `src/app/modules/` folder structure:
+  ```
+  modules/
+  ├── home/              # §5 HOME
+  ├── discover/          # §5 DISCOVER
+  │   ├── free-ai/
+  │   ├── models/
+  │   ├── providers/
+  │   ├── tools/
+  │   ├── agents/
+  │   └── rankings/
+  ├── compare/           # §5 COMPARE
+  │   ├── pricing/
+  │   ├── free-tiers/
+  │   ├── models/
+  │   ├── hardware/
+  │   └── cloud-vs-local/
+  ├── local-ai/          # §5 LOCAL AI
+  │   ├── models/
+  │   ├── hardware-calculator/
+  │   ├── vramp-calculator/
+  │   ├── compatibility/
+  │   ├── benchmarks/
+  │   ├── runners/
+  │   └── guides/
+  ├── learn/             # §5 LEARN
+  │   ├── tutorials/
+  │   ├── guides/
+  │   ├── model-wiki/
+  │   ├── glossary/
+  │   └── troubleshooting/
+  ├── news/              # §5 NEWS
+  │   ├── releases/
+  │   ├── provider-changes/
+  │   ├── local-ai/
+  │   ├── tools/
+  │   └── industry/
+  ├── community/         # §5 COMMUNITY
+  │   ├── discussions/
+  │   ├── benchmarks/
+  │   ├── reviews/
+  │   ├── show-and-tell/
+  │   └── help/
+  └── alerts/            # §5 ALERTS
+      ├── free-tier-alerts/
+      ├── model-alerts/
+      ├── price-alerts/
+      └── watchlist/
+  ```
+- [ ] `AppRoutingModule` with lazy-loaded routes for each module
+- [ ] `AuthGuard` + route guards per module (public vs authenticated per §31)
+- [ ] Shared `SharedModule` with common components (cards, badges, filters)
+- [ ] Core module: `HttpClient` interceptors, auth token refresh, error handler, notification service
+- [ ] Navigation component (§5 nav bar) with active-link tracking
+- [ ] Commit: routing skeleton + all empty modules
+
+### 0.7 Docker Compose for full local dev
+
+- [ ] `docker-compose.yml`:
+  ```yaml
+  services:
+    db:            # PostgreSQL 17
+    minio:         # MinIO (S3-compatible, local storage)
+    redis:         # Cache (for §47 performance)
+    hangfire-dashboard: # or included in api
+    web:           # Angular dev server (ng serve)
+    api:           # .NET Kestrel
+    e2e:           # Playwright test runner (optional)
+  ```
+- [ ] Database seed script placeholder (empty at this stage)
+- [ ] `.env` file for local dev variables (connection strings, MinIO creds, etc.)
+- [ ] Verify `docker compose up` brings up all services and Angular + .NET communicate
+- [ ] Commit: Docker Compose + .env template
+
+### 0.8 NSwag client generation pipeline (DTO-first)
+
+**Goal:** .NET Web API controllers + DTOs define the contract → NSwag generates typed Angular services + models automatically. Eliminates frontend-backend drift.
+
+- [ ] Add `NSwag.AspNetCore` to .NET project (Swagger UI + NSwag MSBuild)
+- [ ] Configure `NSwag.MSBuild` to generate TS client on `dotnet build` → outputs to `packages/shared/` or `src/web/src/app/generated/`
+- [ ] Define `ApiResponse<T>` + pagination DTOs + error DTO in `AiHub.Shared`
+- [ ] Angular imports generated models + services as `AiHubApi` (typed)
+- [ ] Verify generated TS compiles without errors on first build
+- [ ] Commit: NSwag pipeline + generated client sanity-checked
+
+---
+
+## PHASE 1 — Core Database
+*Populate the normalized data model; this is the product's backbone.*
+
+### 1.1 Provider Database (§11)
+- [ ] `Provider` entity CRUD: name, website, API base, free tier info, pricing info, models list, API compatibility, SDKs, regions, rate limits, reliability score, last verified (§11)
+- [ ] Provider logo/favicon upload via MinIO presigned URL
+- [ ] Provider list page (`/providers`) with filters (free tier, region, API compatibility)
+- [ ] Provider detail page (`/providers/{slug}` per §49)
+- [ ] "What can I use here for free?" prominent section (§11)
+- [ ] Provider change history tracking (§13)
+- [ ] Admin CRUD for providers (Phase 0 admin foundation extends here)
+- [ ] **Acceptance:** admin can create/edit providers; public can browse filtered list; provider page shows free offers summary
+
+### 1.2 Model Database (§9, §10)
+- [ ] `Model` entity CRUD: name, developer, family, version, release date, architecture, parameter count, active params, dense/MoE, context window, modalities, license (§9)
+- [ ] `ModelVersion` entity (§9)
+- [ ] `ModelCapability` junction: Reasoning, Coding, Vision, Audio, Tool calling, Structured output, Function calling (§9)
+- [ ] `Quantization` entity + `ModelQuantization` junction (GGUF, GPTQ, AWQ, EXL2, MLX per §9)
+- [ ] `Runtime` entity + `ModelRuntime` junction (llama.cpp, Ollama, LM Studio, vLLM, MLX, KoboldCpp, text-generation-webui, exllamav2 per §19)
+- [ ] Model detail page (`/models/{slug}`, `/models/{slug}-{id}` per §49)
+- [ ] Full layout per §10: Overview, Capabilities, Context, Parameters, Architecture, Free Access, Pricing, Local Requirements, Benchmarks, Versions/Quantizations, Run Locally, Reviews, Discussions
+- [ ] Action buttons: Try Online, API, Download, Compare (§10)
+- [ ] Cross-linking between models, providers, free offers, benchmarks, tutorials, news, runtimes (§10: "Everything should cross-link")
+- [ ] Admin CRUD for models + versions + capabilities + quantizations
+- [ ] **Acceptance:** a model page shows all providers offering it, all free offers, all quantizations, all runtimes
+
+### 1.3 Free Offer System (§7, §8)
+- [ ] `FreeOffer` entity with access type taxonomy per §7.1: completely free, free tier, free with daily quota, free with monthly quota, promotional, dev/testing, third-party, payment-method-required, rate-limited
+- [ ] Offer card layout per §7.3: model, provider, free allocation, context, tool calling, vision, API, last verified, view details
+- [ ] Free offer detail page (`/offers/{provider}/{model}` per §49) per §8: overview, exact limits, restrictions, historical changes timeline, sources
+- [ ] "Free AI Directory" page (`/free-ai`) per §7 with filters (Provider, Model Type, Free Limit, Context, Features, Access, Signup per §7.2)
+- [ ] Sorting (free allocation, context, quality score)
+- [ ] **Acceptance:** a user lands on `/free-ai`, filters to coding+API+free, sees available models, clicks one, sees exact limits + last verified + restrictions
+
+### 1.4 Pricing System (§12)
+- [ ] `PricingPlan` entity: input cost, output cost, cached input, batch pricing, free tier (§12)
+- [ ] `PricingSnapshot` entity for historical tracking per §40
+- [ ] Pricing comparison table per §12 columns (model, provider, input cost, output cost, context, cached input, batch pricing, free tier)
+- [ ] Workload cost calculator: inputs = monthly input/output tokens, requests/day, average context (§12)
+- [ ] Workload cost calculator outputs = estimated monthly cost per provider (§12)
+- [ ] Sorting: cheapest, fastest, best quality, best value, largest context (§12)
+- [ ] **Acceptance:** user enters usage → sees cost per provider → sorted cheapest first
+
+### 1.5 Sources & Provenance (§38)
+- [ ] `Source` entity CRUD per §38 (URL, source type enum, dates, verification method)
+- [ ] Attach sources to every data point (models, offers, pricing, benchmarks)
+- [ ] Confidence level system per §4.2: verified, provider-reported, community-reported, estimated, outdated, unknown
+- [ ] Source management UI in admin
+- [ ] **Acceptance:** every data point displays its source + confidence + freshness badge
+
+### 1.6 Change Events (§13, §62)
+- [ ] `ChangeEvent` entity per §13 + §62: change type enum (free tier added/increased/decreased, model added/removed, price increased/decreased, context changed, capability added/removed)
+- [ ] Each change records: date/time, old value, new value, source, confidence, manually verified flag per §13
+- [ ] Public "AI Free Tier Changes" page per §13 with filters (24h, 7d, 30d, provider, model, increase/decrease)
+- [ ] Change timeline UI on offer/model pages per §8 Historical Changes
+- [ ] Change notification architecture plumbing per §62 (ChangeEvent → EventType → Watchlists → Notification Queue)
+- [ ] **Acceptance:** a free-tier change is detected → logged → visible on the changes page with old/new values
+
+---
+
+## PHASE 2 — User Experience (Frontend Core)
+*Build the pages users interact with. All built on the Angular lazy-loading skeleton from Phase 0.*
+
+### 2.1 Homepage (§6)
+- [ ] Hero section per §6.1: "Find the best AI you can use right now" + primary actions (Explore Free AI, Find a Model, Can I Run It?, Compare Prices)
+- [ ] Search box with example searches per §6.1 ("Best free coding model", "Can I run a 70B model?", "Free API with 1M tokens", "Best model for agents")
+- [ ] Live Snapshot dashboard per §6.2 (free models count, providers count, free API offers, models updated today, pricing changes this week — all dynamic from DB)
+- [ ] Featured Free AI cards per §6.3 (provider, model, category, free allocation, context, tool support, last verified, quick rating, "View details")
+- [ ] Recently Changed section per §6.4 (green/red/neutral indicators)
+- [ ] Popular Models section per §6.5
+- [ ] Local AI Spotlight per §6.6 ("Can your PC run this?" — one model with recommended VRAM/RAM/quantization/runtimes)
+- [ ] Latest Practical News per §6.7 (only news relevant to audience)
+- [ ] **Acceptance:** homepage loads fast (pre-rendered), all sections dynamic, search box functional
+
+### 2.2 Search & Discovery (§33)
+- [ ] Global search across Models, Providers, Tools, Agents, Tutorials, News per §33
+- [ ] Search results page with faceted filters (model type, free limit, context, features, access, signup per §7.2)
+- [ ] Search history/recent searches
+- [ ] PostgreSQL full-text search per §72 (V1; dedicated search engine later)
+- [ ] Natural-language → filter translation architecture placeholder for §61 AI search later
+- [ ] **Acceptance:** search returns results from multiple entity types with correct faceting
+
+### 2.3 Model Pages (§10)
+- [ ] Model detail page (`/models/{slug}` per §49)
+- [ ] Full layout per §10 with all sections
+- [ ] Cross-linking: providers, free offers, benchmarks, tutorials, news, versions, runtimes
+- [ ] "Try Online" / "API" / "Download" / "Compare" action buttons
+- [ ] **Acceptance:** a model page answers "What is it? Where is it free? Can I run it locally? How does it benchmark?"
+
+### 2.4 Provider Pages (§11)
+- [ ] Provider detail page (`/providers/{slug}` per §49)
+- [ ] "What can I use here for free?" prominent section
+- [ ] All models offered, pricing summary, reliability score, last verified, change history
+- [ ] **Acceptance:** provider page answers "What can I use here for free?" in one glance
+
+### 2.5 Filtering & Comparison System (§7.2, §34)
+- [ ] Universal filter panel across directory pages (provider, model type, free limit, context, features, access, signup per §7.2)
+- [ ] Comparison mode: select 2–5 items, side-by-side comparison per §34
+  - Model comparison: context, parameters, free API, tool calling, coding score per §34
+  - Provider comparison: free requests, free tokens, models, tool calling, OpenAI compatible per §34
+- [ ] Sorting options across all lists per §12 (cheapest, fastest, best quality, best value, largest context)
+- [ ] Save/share filtered views
+- [ ] **Acceptance:** user selects 3 models → clicks Compare → sees side-by-side table
+
+### 2.6 Rankings (§35)
+- [ ] Ranking pages per §35: Best free AI APIs, Best free coding models, Best reasoning models, Best models under $5/month, Best local models, Best models for 12/24/48GB VRAM, Best AI coding agents
+- [ ] Scoring system per §36 (Free Value Score 30%, Quality 20%, Free Allocation 15%, Context 15%, Tool Support 10%, Reliability 10%, Speed 5%, Accessibility 5% — configurable)
+- [ ] "How this score is calculated" explanation on every ranking page per §36
+- [ ] Transparent methodology page per §55
+- [ ] **Acceptance:** a ranking page explains its scoring methodology and allows re-weighting (Phase 5+)
+
+---
+
+## PHASE 3 — Local AI Section
+*Make the "Can I Run It?" calculator a signature feature.*
+
+### 3.1 Hardware Database (§23)
+- [ ] `Hardware` entity per §23: GPU, VRAM, memory bandwidth, architecture, FP16/BF16 capability, tensor support, typical power, multi-GPU considerations
+- [ ] Apple Silicon, CPU, NPU, workstation accelerator support
+- [ ] "Best GPU for local AI under $500" data-driven page (timestamped per §23)
+- [ ] **Acceptance:** hardware database populated; GPU pages render with specs
+
+### 3.2 Runtime Directory (§19)
+- [ ] `Runtime` entity per §19: llama.cpp, Ollama, LM Studio, vLLM, MLX, KoboldCpp, text-generation-webui, exllamav2
+- [ ] Each runtime: OS support, GPU support, quantization support, model formats, API support, multi-GPU, tool calling, installation difficulty, GitHub link, documentation link
+- [ ] Runtime detail page (`/runtimes/{slug}` per §49)
+- [ ] **Acceptance:** a runtime page shows OS/GPU/quantization support + install difficulty
+
+### 3.3 VRAM/RAM Calculator (§17)
+- [ ] Calculator inputs: Parameters, Architecture, Quantization, Context length, Batch size, KV cache type, Number of GPUs per §17
+- [ ] Outputs: Weight memory, KV cache, Compute buffers, Total VRAM, RAM requirements
+- [ ] Beginner mode (hides advanced) vs Advanced mode (quantization format, KV precision, GPU split, CPU offload, Flash Attention, Batch size) per §17
+- [ ] Multi-GPU support per §18: total usable model memory, per-GPU allocation, tensor/model parallelism, CPU offload, interconnect limitations, expected scaling — NOT "2×24GB = 48GB"
+- [ ] **Acceptance:** user inputs params + quantization + GPUs → gets VRAM/RAM breakdown with multi-GPU explanation
+
+### 3.4 "Can I Run It?" Calculator (§16)
+- [ ] User hardware input: GPU (NVIDIA/AMD/Intel/Apple Silicon/Multi-GPU), VRAM (auto-detect + manual override), RAM (manual), CPU (optional), OS per §16
+- [ ] Model + quantization selection
+- [ ] Calculations: weight memory, KV cache estimate, runtime overhead, recommended memory, approximate VRAM allocation, approximate RAM allocation per §16
+- [ ] Output: CAN RUN / NO, quantization, VRAM required vs available, RAM recommended vs available, estimated speed, recommendation label per §16
+- [ ] Confidence labels — never imply guaranteed estimates per §16, §4.2
+- [ ] **Acceptance:** user selects RTX 3090 + model + Q4 → gets CAN RUN with confidence label + "Good fit" recommendation
+
+### 3.5 Cloud vs Local Calculator (§24)
+- [ ] Inputs: Model, Usage, Hardware, Privacy requirements, Budget, Desired speed per §24
+- [ ] Outputs: Local (cost = electricity, setup complexity, privacy, speed) vs Cloud (monthly cost, setup, privacy, speed) per §24
+- [ ] Recommendation: "Cloud for occasional use / Local for heavy daily use" per §24
+- [ ] **Acceptance:** user enters model + usage → sees side-by-side local vs cloud with recommendation
+
+---
+
+## PHASE 4 — Content
+*Tutorials, news, wiki, and guides — the content layer.*
+
+### 4.1 News Section (§26)
+- [ ] `NewsArticle` entity per §26 (summary, what changed, why users care, who is affected, technical details, source links, related models/providers, date)
+- [ ] News categories per §5: Model Releases, Provider Changes, Local AI, Tools, Industry
+- [ ] News listing page with filters, "Latest Practical News" on homepage per §6.7
+- [ ] SEO-optimized news pages per §48 (unique title, meta description, structured data, canonical URL, updated date, useful content)
+- [ ] Admin: News management per §41
+- [ ] **Acceptance:** a news article is published → appears on homepage "Latest Practical News" → SEO-indexed
+
+### 4.2 Tutorials & Guides (§27)
+- [ ] `Tutorial` entity per §27: difficulty, estimated time, required hardware, OS, software versions, models tested, last tested
+- [ ] Tutorial layout per §27: Requirements → Download → Installation → Model selection → Quantization → Launch command → Recommended settings → Troubleshooting → Expected performance → Further optimization
+- [ ] Versioned tutorials per §27
+- [ ] Tutorial detail pages (`/guides/{slug}` per §49)
+- [ ] Tutorial listing page with filters (difficulty, hardware, OS, model)
+- [ ] **Acceptance:** a tutorial is published → users can filter by difficulty/hardware → completion tracked
+
+### 4.3 Model Wiki / Glossary (§28)
+- [ ] Evergreen technical pages per §28: What is GGUF?, quantization, KV cache, Flash Attention, MoE, speculative decoding, tensor parallelism, context length, batch size, offloading, tool calling, RAG
+- [ ] Each entry links to relevant models, calculators, tutorials per §28
+- [ ] Glossary page with search
+- [ ] **Acceptance:** a glossary entry for "KV cache" links to relevant models, the VRAM calculator, and a tutorial
+
+### 4.4 Content Management (Admin)
+- [ ] Admin: News management, Tutorial management, Wiki management per §41
+- [ ] Markdown-based content editor with preview
+- [ ] Content versioning per §27
+- [ ] **Acceptance:** admin can create/edit/publish content with version history
+
+---
+
+## PHASE 5 — Community & Accounts (V1.5)
+*User engagement layer — builds on Phases 0–4.*
+
+### 5.1 User Accounts (§31)
+- [ ] Optional authentication per §31 (sign up / sign in)
+- [ ] Unauthenticated: browse, search, compare, use calculators, read guides per §31
+- [ ] Authenticated: watch models/providers, save comparisons, submit benchmarks, write reviews, participate in forums, receive alerts, maintain hardware profiles per §31
+- [ ] User profile page per §30 (reputation, contributions)
+- [ ] **Acceptance:** a user signs up → watches a model → receives an alert when it changes
+
+### 5.2 Personal Hardware Profile (§32)
+- [ ] Save hardware config: GPU, VRAM, RAM, CPU, OS per §32
+- [ ] "My PC" summary displayed on every model page ("Your hardware: Excellent fit" per §32)
+- [ ] Multiple profiles per user
+- [ ] **Acceptance:** user saves RTX 3090×2 + 48GB VRAM → every model page shows "Your hardware: Excellent fit / Good fit / No"
+
+### 5.3 Watchlists & Alerts (§14, §31)
+- [ ] `Watchlist` entity per §37 (user → models/providers/offers/prices)
+- [ ] Alert conditions per §14: "Tell me if Model X becomes free," "Tell me if Provider Y reduces free quota," etc.
+- [ ] Alert delivery: email + browser notifications per §14 (Discord/Telegram in V2)
+- [ ] Per-model/provider alert toggle on pages (WatchButton, AlertButton per §73)
+- [ ] Alert management page (`/alerts` per §5 navigation)
+- [ ] **Acceptance:** user alerts on a free coding model → provider reduces quota → user gets email + browser notification
+
+### 5.4 Reviews (§30)
+- [ ] `Review` entity per §30: model quality, coding, reasoning, speed, reliability, would-recommend + hardware, provider, runtime, date tested
+- [ ] Review submission on model/provider/tool/runtime pages
+- [ ] Review listing with structured data
+- [ ] **Acceptance:** a user submits a structured review → it appears on the model page with hardware context
+
+### 5.5 Community Benchmark Submissions (§22)
+- [ ] `CommunityBenchmark` entity per §22: hardware, model, quantization, runtime, version, context, batch size, prompt/evaluation, tokens/sec, prompt processing speed, time to first token
+- [ ] Submission form with clear "community-generated" labeling per §22
+- [ ] Benchmark submission trust score per §64
+- [ ] **Acceptance:** a user submits a benchmark → labeled community-generated → displayed on model benchmark section
+
+### 5.6 Forum (§29) — planned for V2, architecture now
+- [ ] Forum categories per §29: General AI, Local AI, Cloud APIs, Models, Hardware, Agents, Coding, Troubleshooting, Benchmarks, Show & Tell
+- [ ] Threads, replies, voting, tags, search, user profiles, reputation, accepted answers, report/moderation per §29
+- [ ] Note: §29 advises not launching too early — architecture designed in Phase 0, launch in V2
+- [ ] **Acceptance:** forum module exists (lazy-loaded), ready for V2 content population
+
+---
+
+## PHASE 6 — Automation & Intelligence (V2)
+*Data pipelines, alerts engine, recommendation engine.*
+
+### 6.1 Automated Data Collection (§39)
+- [ ] Ingestion pipeline per §39 flow: Discovery → Candidate change → Validation → Human/admin verification → Database update → Change event → Alerts
+- [ ] Source connectors: provider pricing pages, API documentation, model repos, GitHub releases, HuggingFace metadata, official announcements, RSS feeds per §39
+- [ ] Do NOT blindly overwrite trusted data per §39
+- [ ] Candidate change queue with admin review UI
+- [ ] High-confidence structured source auto-update path
+- [ ] **Acceptance:** a provider page is scraped → candidate change detected → sits in review queue → admin approves → ChangeEvent fires → alerts dispatched
+
+### 6.2 Change Detection (§13)
+- [ ] Scheduled job: periodically re-verify pricing/free tiers per §40 freshness categories
+- [ ] Detect changes vs last known values
+- [ ] Generate ChangeEvent per §13 for each detected change
+- [ ] Data freshness dashboard per §41 (expired verification, missing source, conflicts, new models, mismatches)
+- [ ] **Acceptance:** a free tier drops from 100 → 20 requests/day → detected → ChangeEvent logged → alerts sent → freshness badge updates
+
+### 6.3 Notification Engine (§62)
+- [ ] Event system: ChangeEvent → EventType → AffectedModelOrProvider → MatchingWatchlists → NotificationQueue → Delivery per §62
+- [ ] Email delivery (V1) per §14
+- [ ] Browser notification delivery (V1) per §14
+- [ ] Discord/Telegram delivery (V2) per §14
+- [ ] RSS feeds per §54 (new models, free-tier changes, pricing changes, news, tutorials, local AI releases)
+- [ ] **Acceptance:** a change fires → matching watchlists → email + browser notification delivered + RSS feed updated
+
+### 6.4 Recommendation Engine / "Find My AI" Wizard (§25)
+- [ ] Wizard flow per §25: What do you want to do? → Cloud or local? → Free only? → Hardware? → Budget? → Context? → Tool calling? → Reasoning? → Privacy?
+- [ ] Recommendation output: Model, Provider, Runtime, Quantization, Setup per §25
+- [ ] Explain WHY each recommendation was made per §25
+- [ ] **Acceptance:** user answers wizard questions → sees ranked recommendations with explanation per recommendation
+
+---
+
+## PHASE 7 — Advanced Features (V2+)
+
+### 7.1 Public API (§51)
+- [ ] GET /api/models, /api/providers, /api/free-offers, /api/pricing, /api/benchmarks, /api/changes per §51
+- [ ] Rate limiting per §51
+- [ ] Authentication for API access per §51
+- [ ] API documentation page (Swagger UI + docs)
+- [ ] **Acceptance:** external consumer calls `/api/models?free=true&coding=true` → gets JSON with all data + provenance
+
+### 7.2 Browser Extension (§52) — Future
+- [ ] Detect AI provider/model pages
+- [ ] Show free tier, pricing, community rating, alternatives per §52
+- [ ] **Acceptance:** visiting an API pricing page → AI Hub badge shows free tier + alternatives
+
+### 7.3 Discord/Telegram Integration (§53)
+- [ ] New model alerts, free-tier changes, price drops, new tutorials, benchmark submissions, community discussions per §53
+- [ ] **Acceptance:** a Discord channel receives automated model-release alerts
+
+### 7.4 AI-Powered Search (§61) — Future
+- [ ] Natural language search grounded in structured data per §61
+- [ ] **Acceptance:** "I have two 3090s, 64GB RAM, I want a coding model with long context and I don't want to spend money" → structured results
+
+### 7.5 Cloud vs Local Calculator (§24) — if not completed in Phase 3
+- [ ] Full comparison calculator
+
+---
+
+## PHASE 8 — Polishing, Trust & Scale (V3+)
+
+### 8.1 Trust & Editorial Policy (§55)
+- [ ] Public methodology page per §55: how free offers verified, pricing calculated, rankings work, community benchmarks work, outdated data handled, sponsored content labeled, affiliate relationships
+- [ ] **Acceptance:** methodology page lives at /trust explaining every scoring/verification process
+
+### 8.2 Monetization Safeguards (§50, §79)
+- [ ] Sponsored listings clearly labeled per §50
+- [ ] Affiliate links clearly disclosed per §50
+- [ ] Premium alerts / Pro analytics future path per §50
+- [ ] Provider advertising with independent rankings per §50
+- [ ] Strict separation: payment never alters benchmark scores, factual pricing, or ranking per §79
+- [ ] **Acceptance:** sponsored results visually distinct; no paid placement alters rankings
+
+### 8.3 SEO & Performance (§47, §48)
+- [ ] Server-side filtering, pagination, search indexing, lazy loading, caching, optimized images, minimal client-side JS, efficient DB indexes per §47
+- [ ] Every page: unique title, meta description, structured data, canonical URL, internal links, updated date, useful content per §48
+- [ ] Avoid thousands of empty/thin pages per §48
+- [ ] Clean URL structure per §49
+- [ ] **Acceptance:** Lighthouse performance + SEO scores pass; pages indexed by search engines
+
+### 8.4 Accessibility (§46)
+- [ ] Semantic HTML, keyboard navigation, visible focus states, ARIA where appropriate, sufficient contrast, screen-reader-friendly tables, reduced motion option, text alternatives for status indicators per §46
+- [ ] **Acceptance:** WCAG 2.1 AA compliance verified
+
+### 8.5 Security (§63)
+- [ ] Secure authentication, password hashing, rate limiting, CSRF protection, input validation, SQL injection protection, XSS protection, content sanitization, abuse prevention, audit logs per §63
+- [ ] Never store provider API keys unless absolutely necessary per §63
+- [ ] If user API keys supported, treat as highly sensitive per §63
+- [ ] **Acceptance:** security audit passes; no sensitive data leaks
+
+### 8.6 Moderation (§64)
+- [ ] Report system, spam detection, rate limiting, moderator roles, bans, content deletion, audit trail per §64
+- [ ] Reputation levels: New user → Member → Contributor → Trusted contributor → Moderator per §64
+- [ ] Benchmark submissions separate trust score per §64
+- [ ] **Acceptance:** community content moderation works; spam filtered; reputation system functional
+
+### 8.7 Data Quality Infrastructure (§65)
+- [ ] Explicit handling of all 10 data quality challenges per §65
+- [ ] UI never hides uncertainty per §65
+- [ ] "Verification unavailable" error state per §77
+- [ ] **Acceptance:** uncertain data displays confidence + freshness badge; never presents stale data as current
+
+---
+
+## CROSS-CUTTING MILESTONES
+
+| Milestone | Description | Target |
+|---|---|---|
+| **M0: Repo Ready** | Angular + .NET + Docker + testing + design system + routing skeleton. All Phase 0 complete. | End of Phase 0 |
+| **M1: Alpha** | Phase 0 + Phase 1 core database populated with seed data; admin working; basic search. Internal demo. | End of Phase 1 |
+| **M2: Beta** | All of Phases 0–3. Homepage, directory, model/provider pages, VRAM calculator, search, comparison. | End of Phase 2 |
+| **M3: V1 Launch** | Phases 0–4 complete. Free AI directory, model/provider pages, pricing comparison, VRAM + "Can I Run It" calculators, local guides, change tracking, basic accounts/watchlist. A user can complete the §85 workflow. | End of Phase 3 (V1 per §57) |
+| **M4: V1.5 Launch** | + Phase 5: hardware profiles, alerts, comparisons, runtime/tool/agent directories, reviews, benchmark submissions. | End of Phase 5 (V1.5 per §58) |
+| **M5: V2 Launch** | + Phase 6 + 75% of Phase 7: forum (architecture), recommendation wizard, automated ingestion, advanced calculators, public API, Discord/Telegram, rankings. | End of Phase 6–7 (V2 per §59) |
+| **M6: V3 / Scale** | + Phase 8 full: browser extension, enterprise API, AI-powered search, community reputation, hardware marketplace, performance optimization. | End of Phase 8 (V3 per §60) |
+
+---
+
+## KEY PRINCIPLES TO MAINTAIN THROUGHOUT
+
+1. **EF Core domain is the single source of truth** — Angular types derive from it via NSwag (§87). Never hand-write parallel interfaces.
+2. **Progressive disclosure** (§4.4) — simple summary first, technical details underneath.
+3. **Facts vs estimates always labeled** (§4.2, §4.3) — freshness badges, confidence levels, change history on every data point.
+4. **Every page answers a question** (§4.5) — if a page doesn't answer something, reconsider it.
+5. **Everything cross-links** (§1) — every model links to providers, offers, benchmarks, local versions, tutorials, news, alerts.
+6. **Don't build everything at once** (§57, §87) — V1 = "Find the best AI you can use right now, especially for free."
+7. **Trust > Revenue** (§79, §87) — sponsored/affiliate clearly separated, never corrupts rankings.
+8. **Architecture supports background updates** (§87) — data ingestion, change detection, alerts designed in from day one (Phase 0).
+9. **Angular Universal is non-negotiable** — SEO is a first-class requirement (§48), not a post-processing step.
+10. **Multi-GPU ≠ additive memory** (§18) — explain the distinction, never say "2×24GB = 48GB equivalent."
+11. **Never hide uncertainty** (§65) — the UI should never present stale or unverifiable data as current.
+12. **The fundamental product loop** (§86): Discover → Compare → Decide → Run → Measure → Share → Monitor — let this guide every feature decision.
+
+---
+
+## ANGULAR + .NET ARCHITECTURE SUMMARY
+
+```
+repo/
+├── src/
+│   ├── web/                          # Angular 22 app (ng generate application)
+│   │   ├── app/
+│   │   │   ├── modules/              # Lazy-loaded feature modules per §5
+│   │   │   │   ├── home/
+│   │   │   │   ├── discover/ (free-ai, models, providers, tools, agents, rankings)
+│   │   │   │   ├── compare/ (pricing, free-tiers, models, hardware, cloud-vs-local)
+│   │   │   │   ├── local-ai/ (models, hardware-calculator, vramp-calculator, benchmarks, runners, guides)
+│   │   │   │   ├── learn/ (tutorials, guides, model-wiki, glossary, troubleshooting)
+│   │   │   │   ├── news/ (releases, provider-changes, local-ai, tools, industry)
+│   │   │   │   ├── community/ (discussions, benchmarks, reviews, show-and-tell, help)
+│   │   │   │   └── alerts/ (free-tier-alerts, model-alerts, price-alerts, watchlist)
+│   │   │   ├── shared/               # SharedModule: cards, badges, filters, base components
+│   │   │   ├── core/                 # HttpClient interceptors, auth, error handler, SignalR service
+│   │   │   ├── generated/            # NSwag-generated models + services (auto-updated)
+│   │   │   └── app.routes.ts         # Lazy-loaded routing per §5
+│   │   ├── styles.scss               # Design tokens, theme, §43 color system
+│   │   └── ...
+│   └── server/                       # .NET 10 solution
+│       ├── src/
+│       │   ├── AiHub.Api/            # ASP.NET Core Web API + Controllers
+│       │   ├── AiHub.Domain/         # EF Core entities (versioned NuGet package)
+│       │   ├── AiHub.Shared/         # Shared DTOs, ApiResponse<T>, constants
+│       │   └── AiHub.Jobs/           # Hangfire background jobs
+│       └── AiHub.sln
+├── packages/
+│   └── shared/                       # TS shared types + NSwag-generated client
+├── docker-compose.yml                # PostgreSQL, MinIO, Redis, web, api
+├── .github/                          # CI/CD workflows
+└── SCHEDULE.md                       # This file
+```
+
+**Data flow:** Angular (pre-rendered SSR) → NSwag-generated services → .NET Web API → EF Core → PostgreSQL. Background jobs (Hangfire) → change detection → SignalR → Angular (browser notifications). RSS feed generated by Hangfire job.

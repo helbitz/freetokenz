@@ -1,0 +1,19 @@
+[core]
+    autocrlf = false
+    autocrlfinput = false
+[filter "lfs"]
+    required = true
+    clean = git-lfs clean -- %f
+    smudge = git-lfs smudge -- %f
+    process = git-lfs filter-process
+[merge "tool"]
+    name = merge
+    driver = merge
+[diff]
+    tool = default
+[branch]
+    autosetuprebase = always
+[push]
+    default = simple
+[init]
+    defaultBranch = main
