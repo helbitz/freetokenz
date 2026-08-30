@@ -1,0 +1,136 @@
+services:
+  # PostgreSQL 17 — relational database for normalized data model (§37)
+  db:
+    image: postgres:17-alpine
+    container_name: ai-hub-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: aihub
+      POSTGRES_USER: aihub
+      POSTGRES_PASSWORD: aihub_dev_local
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init-db:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aihub -d aihub"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - aihub-net
+    labels:
+      - "ai-hub.service=database"
+
+  # MinIO — S3-compatible object storage (local dev)
+  # Production: replace with Azure Blob endpoint
+  # Direct-upload pattern: Angular → presigned URL → MinIO (bypasses app server)
+  minio:
+    image: minio/minio:RELEASE.2024-12-18T00-49-59Z
+    container_name: ai-hub-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: aihub
+      MINIO_ROOT_PASSWORD: aihub_dev_local
+    ports:
+      - "9000:9000"   # S3 API
+      - "9001:9001"   # Console UI
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+    networks:
+      - aihub-net
+    labels:
+      - "ai-hub.service=storage"
+
+  # Redis — caching layer for §47 performance requirements
+  # Used for: cached search results, frequently requested data, session cache
+  redis:
+    image: redis:7-alpine
+    container_name: ai-hub-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+    networks:
+      - aihub-net
+    labels:
+      - "ai-hub.service=cache"
+
+  # Angular frontend dev server
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    container_name: ai-hub-web
+    restart: unless-stopped
+    ports:
+      - "4200:4200"
+    volumes:
+      - ./src/web:/app
+      - /app/node_modules
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+      - NODE_ENV=development
+    depends_on:
+      - db
+    networks:
+      - aihub-net
+    labels:
+      - "ai-hub.service=frontend"
+
+  # .NET 10 Web API (Kestrel)
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    container_name: ai-hub-api
+    restart: unless-stopped
+    ports:
+      - "5000:80"
+      - "5001:443"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__PostgreSQL=Host=db;Database=aihub;Username=aihub;Password=aihub_dev_local
+      - ConnectionStrings__Redis=redis:6379
+      - MinIO__Endpoint=minio:9000
+      - MinIO__AccessKey=aihub
+      - MinIO__SecretKey=aihub_dev_local
+      - Hangfire__ConnectionString=Host=db;Database=aihub_hangfire;Username=aihub;Password=aihub_dev_local
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    networks:
+      - aihub-net
+    labels:
+      - "ai-hub.service=backend"
+
+volumes:
+  pgdata:
+    driver: local
+  minio_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  aihub-net:
+    driver: bridge

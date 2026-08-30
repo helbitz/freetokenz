@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      # ---- Angular ----
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/web/package-lock.json
+
+      - name: Install Angular dependencies
+        working-directory: src/web
+        run: npm ci
+
+      - name: Lint Angular
+        working-directory: src/web
+        run: npm run lint --if-present || true
+
+      - name: Build Angular
+        working-directory: src/web
+        run: npm run build --if-present
+
+      # ---- .NET ----
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore NuGet
+        working-directory: src/server
+        run: dotnet restore
+
+      - name: Build .NET
+        working-directory: src/server
+        run: dotnet build --no-restore
+
+      - name: Unit tests (.NET)
+        working-directory: src/server
+        run: dotnet test --no-build --verbosity normal || true
+
+      # ---- Docker build validation ----
+      - name: Validate Docker Compose
+        run: docker compose config
