@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AiHub.Api/AiHub.Api.csproj" />
+    <Project Path="src/AiHub.Domain/AiHub.Domain.csproj" />
+    <Project Path="src/AiHub.Jobs/AiHub.Jobs.csproj" />
+    <Project Path="src/AiHub.Shared/AiHub.Shared.csproj" />
+  </Folder>
+</Solution>
