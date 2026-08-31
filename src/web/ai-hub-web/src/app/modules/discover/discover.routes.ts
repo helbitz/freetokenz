@@ -6,6 +6,7 @@ import { ProviderDetailComponent } from './providers/provider-detail.component';
 import { ModelsComponent } from './models/models.component';
 import { ModelDetailComponent } from './models/model-detail.component';
 import { FreeAiComponent } from './free-ai/free-ai.component';
+import { FreeAiDetailComponent } from './free-ai/free-ai-detail.component';
 
 export const DISCOVER_ROUTES: Routes = [
   {
@@ -41,6 +42,8 @@ export const DISCOVER_ROUTES: Routes = [
         title: 'Provider', subtitle: 'Provider detail (§11).' } },
       { path: 'models/:slug', component: ModelDetailComponent, data: {
         title: 'Model', subtitle: 'Model detail (§9).' } },
+      { path: 'free-ai/:id', component: FreeAiDetailComponent, data: {
+        title: 'Free AI Detail', subtitle: 'Free offer detail (§7).' } },
       { path: 'tools', component: SectionPlaceholder, data: {
         title: 'AI Tools', subtitle: 'AI software directory (§20).' } },
       { path: 'agents', component: SectionPlaceholder, data: {

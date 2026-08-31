@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { SectionPlaceholder } from '../../shared/components/section-placeholder.component';
+import { ChangesComponent } from './changes/changes.component';
 
 export const ALERTS_ROUTES: Routes = [
   { path: '', component: SectionPlaceholder, data: {
@@ -11,5 +12,8 @@ export const ALERTS_ROUTES: Routes = [
       { label: 'Price Alerts', route: 'price-alerts' },
       { label: 'Personal Watchlist', route: 'watchlist' }
     ]
-  } }
+  } },
+  { path: 'changes', component: ChangesComponent, data: {
+    title: 'Change Tracking',
+    subtitle: 'Public free-tier change feed (§13).' } }
 ];
