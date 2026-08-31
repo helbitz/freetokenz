@@ -25,26 +25,93 @@
   </div>
 
   <div class="actions">
-    <button mat-flat-button color="primary" (click)="go('/free-ai')">Explore Free AI</button>
-    <button mat-stroked-button (click)="go('/discover')">Find a Model</button>
+    <button mat-flat-button color="primary" (click)="go('/discover/free-ai')">Explore Free AI</button>
+    <button mat-stroked-button (click)="go('/discover/models')">Find a Model</button>
     <button mat-stroked-button (click)="go('/local-ai/can-i-run-it')">Can I Run It?</button>
-    <button mat-stroked-button (click)="go('/compare')">Compare Prices</button>
+    <button mat-stroked-button (click)="go('/compare/pricing')">Compare Prices</button>
   </div>
 </section>
 
-<section class="snapshot">
-  <div class="stat"><span class="num">—</span><span class="lbl">free models</span></div>
-  <div class="stat"><span class="num">—</span><span class="lbl">providers</span></div>
-  <div class="stat"><span class="num">—</span><span class="lbl">free API offers</span></div>
-  <div class="stat"><span class="num">—</span><span class="lbl">updated today</span></div>
-  <div class="stat"><span class="num">—</span><span class="lbl">pricing changes this week</span></div>
-</section>
+@if (loading()) {
+  <section class="loading"><mat-icon>hourglass_empty</mat-icon><span>Loading…</span></section>
+} @else if (data(); as d) {
+  <section class="snapshot">
+    <div class="stat"><span class="num">{{ formatNumber(d.snapshot.freeModelsCount) }}</span><span class="lbl">free models</span></div>
+    <div class="stat"><span class="num">{{ formatNumber(d.snapshot.providersCount) }}</span><span class="lbl">providers</span></div>
+    <div class="stat"><span class="num">{{ formatNumber(d.snapshot.freeOffersCount) }}</span><span class="lbl">free API offers</span></div>
+    <div class="stat"><span class="num">{{ d.snapshot.updatedTodayCount }}</span><span class="lbl">updated today</span></div>
+    <div class="stat"><span class="num">{{ d.snapshot.pricingChangesThisWeekCount }}</span><span class="lbl">pricing changes this week</span></div>
+  </section>
 
-<section class="placeholder-note">
-  <mat-icon>construction</mat-icon>
-  <span>
-    Live data, featured offers, change tracking, and calculators are populated in
-    later phases. Foundation (Phase 0) establishes the data model, API, and this
-    SSR-enabled shell.
-  </span>
-</section>
+  @if (d.featuredFreeOffers.length > 0) {
+    <section class="featured">
+      <h2>Featured Free AI</h2>
+      <div class="grid">
+        @for (f of d.featuredFreeOffers; track f.id) {
+          <a class="card" [routerLink]="['/discover/free-ai', f.id]">
+            <div class="card-body">
+              <span class="provider">{{ f.providerName }}</span>
+              <span class="model">{{ f.modelName }}</span>
+              <span class="alloc">{{ f.requestsPerDay ? (f.requestsPerDay + ' req/day') : 'Unlimited' }} &middot; {{ f.contextWindow ? (f.contextWindow + ' ctx') : '—' }}</span>
+            </div>
+            <span class="badges">
+              @if (f.api) { <span class="badge badge--api">API</span> }
+              @if (f.toolCalling) { <span class="badge badge--tool">Tools</span> }
+              @if (f.vision) { <span class="badge badge--vision">Vision</span> }
+            </span>
+          </a>
+        }
+      </div>
+    </section>
+  }
+
+  @if (d.recentChanges.length > 0) {
+    <section class="changes">
+      <h2>Recently Changed</h2>
+      <ul class="feed">
+        @for (c of d.recentChanges; track c.id) {
+          <li class="event">
+            <span class="type" [class.increase]="c.changeType.includes('Increased')" [class.decrease]="c.changeType.includes('Decreased')">
+              {{ c.changeType.replace('FreeTier', ' ').replace('Price', 'Price ') }}
+            </span>
+            @if (c.modelName) { <span class="model">{{ c.modelName }}</span> }
+            @if (c.providerName) { <span class="provider">by {{ c.providerName }}</span> }
+            <span class="date">{{ c.occurredAtUtc | date:'shortDate' }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (d.popularModels.length > 0) {
+    <section class="popular">
+      <h2>Popular Models</h2>
+      <div class="grid">
+        @for (m of d.popularModels; track m.id) {
+          <a class="card" [routerLink]="['/discover/models', m.slug]">
+            <span class="name">{{ m.name }}</span>
+            <span class="meta">{{ m.developer }} &middot; {{ m.parameterCountB ? (m.parameterCountB + 'B params') : '—' }}</span>
+          </a>
+        }
+      </div>
+    </section>
+  }
+
+  @if (d.localSpotlight) {
+    <section class="spotlight">
+      <h2>Local AI Spotlight</h2>
+      <a class="spot-card" [routerLink]="['/local-ai/can-i-run-it', d.localSpotlight.slug]">
+        <div>
+          <span class="name">{{ d.localSpotlight.name }}</span>
+          <span class="meta">{{ d.localSpotlight.parameterCountB ? (d.localSpotlight.parameterCountB + 'B params') : '—' }} &middot; {{ d.localSpotlight.contextWindow ? (d.localSpotlight.contextWindow + ' ctx') : '—' }}</span>
+        </div>
+        <span class="cta">Can your PC run this?</span>
+      </a>
+    </section>
+  }
+} @else {
+  <section class="placeholder-note">
+    <mat-icon>info</mat-icon>
+    <span>Live data is temporarily unavailable. The API may be offline.</span>
+  </section>
+}
