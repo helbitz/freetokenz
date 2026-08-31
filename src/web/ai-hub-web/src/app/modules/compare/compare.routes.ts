@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { SectionPlaceholder } from '../../shared/components/section-placeholder.component';
+import { PricingComponent } from './pricing.component';
 
 export const COMPARE_ROUTES: Routes = [
   { path: '', component: SectionPlaceholder, data: {
@@ -12,5 +13,7 @@ export const COMPARE_ROUTES: Routes = [
       { label: 'Hardware', route: 'hardware' },
       { label: 'Cloud vs Local', route: 'cloud-vs-local' }
     ]
-  } }
+  } },
+  { path: 'pricing', component: PricingComponent, data: {
+    title: 'Pricing Comparison', subtitle: 'Compare input/output costs across providers (§12).' } }
 ];
