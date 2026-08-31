@@ -1,0 +1,43 @@
+import { Routes } from '@angular/router';
+import { DiscoverSection } from './discover.section';
+import { SectionPlaceholder } from '../../shared/components/section-placeholder.component';
+
+export const DISCOVER_ROUTES: Routes = [
+  {
+    path: '',
+    component: DiscoverSection,
+    children: [
+      { path: '', component: SectionPlaceholder, data: {
+        title: 'Discover',
+        subtitle: 'Browse free AI, models, providers, tools, and agents.',
+        links: [
+          { label: 'Free AI', route: 'free-ai' },
+          { label: 'Models', route: 'models' },
+          { label: 'Providers', route: 'providers' },
+          { label: 'AI Tools', route: 'tools' },
+          { label: 'AI Agents', route: 'agents' },
+          { label: 'Rankings', route: 'rankings' }
+        ]
+      } },
+      { path: 'free-ai', component: SectionPlaceholder, data: {
+        title: 'Free AI',
+        subtitle: 'Cloud AI models accessible at no monetary cost. Primary feature (§7).',
+        links: [
+          { label: 'Coding', route: 'free-ai/coding' },
+          { label: 'Reasoning', route: 'free-ai/reasoning' },
+          { label: 'Vision', route: 'free-ai/vision' }
+        ]
+      } },
+      { path: 'models', component: SectionPlaceholder, data: {
+        title: 'Models', subtitle: 'Normalized model database (§9).' } },
+      { path: 'providers', component: SectionPlaceholder, data: {
+        title: 'Providers', subtitle: 'Provider profiles + free tier (§11).' } },
+      { path: 'tools', component: SectionPlaceholder, data: {
+        title: 'AI Tools', subtitle: 'AI software directory (§20).' } },
+      { path: 'agents', component: SectionPlaceholder, data: {
+        title: 'AI Agents', subtitle: 'Agent directory (§21).' } },
+      { path: 'rankings', component: SectionPlaceholder, data: {
+        title: 'Rankings', subtitle: 'Transparent dynamic rankings (§35).' } }
+    ]
+  }
+];

@@ -1,0 +1,26 @@
+:host { display: block; min-height: 100vh; }
+
+.ai-topbar {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; gap: 16px;
+  background: var(--ai-bg-elevated);
+  border-bottom: var(--ai-border);
+  color: var(--ai-text);
+  padding: 0 16px;
+}
+
+.brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ai-text); }
+.brand-mark { color: var(--ai-accent); font-size: 22px; }
+.brand-name { font-weight: 700; font-size: 18px; letter-spacing: -0.02em; }
+
+.ai-nav { display: flex; gap: 4px; margin-left: 24px; }
+.nav-link {
+  color: var(--ai-text-muted); text-decoration: none; font-size: 14px; font-weight: 500;
+  padding: 8px 12px; border-radius: var(--ai-radius-sm); transition: background 0.15s, color 0.15s;
+}
+.nav-link:hover { background: var(--ai-surface); color: var(--ai-text); }
+.nav-link.active { color: var(--ai-accent); background: var(--ai-accent-weak); }
+
+.spacer { flex: 1 1 auto; }
+
+.ai-content { max-width: 1280px; margin: 0 auto; padding: 24px 16px 64px; }

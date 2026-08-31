@@ -1,0 +1,35 @@
+{
+  "runtime": "Net90",
+  "defaultVariables": null,
+  "selectedDocumentGenerator": "swagger",
+  "swaggerGenerator": {
+    "fromSwagger": {
+      "url": "C:/Users/PC/Desktop/Hermes Studio Testing Ground/freetokenz.dev/src/server/openapi.json",
+      "output": null
+    }
+  },
+  "codeGenerators": {
+    "openApiToTypeScriptClient": {
+      "className": "{controller}Client",
+      "template": "Angular",
+      "httpClientType": "Angular",
+      "injectHttpClient": true,
+      "generateClientClasses": true,
+      "generateClientInterfaces": true,
+      "generateDtoTypes": true,
+      "exportTypes": true,
+      "generateOptionalParameters": true,
+      "operationGenerationMode": "MultipleClientsFromFirstTagAndOperationId",
+      "useGetBaseUrlMethod": true,
+      "promiseType": "Promise",
+      "dateTimeType": "Date",
+      "nullValue": "Undefined",
+      "exceptionClass": "ApiException",
+      "fileName": "ai-hub-client",
+      "output": "C:/Users/PC/Desktop/Hermes Studio Testing Ground/freetokenz.dev/src/web/ai-hub-web/src/app/generated/ai-hub-client.ts",
+      "newLineBehavior": "Auto",
+      "namespace": "AiHub.Web.Client",
+      "typeAccess": "public"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+<mat-toolbar class="ai-topbar" color="primary">
+  <a routerLink="/" class="brand">
+    <span class="brand-mark">◈</span>
+    <span class="brand-name">AI Hub</span>
+  </a>
+
+  <nav class="ai-nav">
+    @for (item of nav; track item.route) {
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: item.route === '/' }"
+        class="nav-link"
+      >{{ item.label }}</a>
+    }
+  </nav>
+
+  <span class="spacer"></span>
+
+  <button mat-icon-button (click)="toggleTheme()" [attr.aria-label]="'Toggle theme'">
+    <mat-icon>{{ isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+  </button>
+</mat-toolbar>
+
+<main class="ai-content">
+  <router-outlet />
+</main>

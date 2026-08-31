@@ -1,0 +1,80 @@
+// AI Hub design tokens — maps IDEA §42, §43, §44 to CSS custom properties.
+// Semantic color system: green = free/available/increased/compatible,
+// yellow = limited/unverified/expiring/estimated, red = removed/reduced/incompatible/error,
+// blue/neutral = information/documentation/provider. Dark mode is first-class.
+
+:root {
+  // ---- Brand / accent ----
+  --ai-accent: #4f8cff;
+  --ai-accent-strong: #2f6fe0;
+  --ai-accent-weak: rgba(79, 140, 255, 0.12);
+
+  // ---- Semantic status (§43) ----
+  --ai-free: #2faa5a;          // green: free, available, increased, compatible
+  --ai-free-bg: rgba(47, 170, 90, 0.14);
+  --ai-limited: #e0a32f;       // yellow: limited, unverified, expiring, estimated
+  --ai-limited-bg: rgba(224, 163, 47, 0.16);
+  --ai-removed: #e0533f;       // red: removed, reduced, incompatible, error
+  --ai-removed-bg: rgba(224, 83, 63, 0.14);
+  --ai-info: #4f8cff;          // blue/neutral: information, documentation, provider
+  --ai-info-bg: rgba(79, 140, 255, 0.12);
+
+  // ---- Typography ----
+  --ai-font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --ai-font-mono: "JetBrains Mono", "Fira Code", ui-monospace, "SFMono-Regular", monospace;
+
+  // ---- Spacing scale ----
+  --ai-space-1: 4px;
+  --ai-space-2: 8px;
+  --ai-space-3: 12px;
+  --ai-space-4: 16px;
+  --ai-space-5: 24px;
+  --ai-space-6: 32px;
+  --ai-space-7: 48px;
+  --ai-space-8: 64px;
+
+  // ---- Borders / radius ----
+  --ai-radius-sm: 6px;
+  --ai-radius-md: 10px;
+  --ai-radius-lg: 16px;
+  --ai-border: 1px solid var(--ai-border-color);
+  --ai-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+
+  // ---- Dark mode is default (§44, developers heavily use dark) ----
+  --ai-bg: #0f1115;
+  --ai-bg-elevated: #171a21;
+  --ai-surface: #1c2029;
+  --ai-surface-2: #232833;
+  --ai-border-color: #2b313d;
+  --ai-text: #e6e9ef;
+  --ai-text-muted: #9aa3b2;
+  --ai-text-faint: #6b7384;
+  --ai-code-bg: #12151b;
+}
+
+// ---- Light mode (§44) ----
+:root[data-theme="light"] {
+  --ai-bg: #f7f8fa;
+  --ai-bg-elevated: #ffffff;
+  --ai-surface: #ffffff;
+  --ai-surface-2: #f0f2f5;
+  --ai-border-color: #e1e5ea;
+  --ai-text: #1a1d24;
+  --ai-text-muted: #5b6472;
+  --ai-text-faint: #8a92a0;
+  --ai-code-bg: #f3f5f8;
+  --ai-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--ai-font-sans);
+  background: var(--ai-bg);
+  color: var(--ai-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}

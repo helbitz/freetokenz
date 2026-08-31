@@ -12,12 +12,27 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.6" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
     <PackageReference Include="NSwag.AspNetCore" Version="14.7.1" />
+    <PackageReference Include="NSwag.MSBuild" Version="14.7.1">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\AiHub.Domain\AiHub.Domain.csproj" />
     <ProjectReference Include="..\AiHub.Shared\AiHub.Shared.csproj" />
     <ProjectReference Include="..\AiHub.Jobs\AiHub.Jobs.csproj" />
+  </ItemGroup>
+
+  <!-- NSwag (Phase 0.8): generate a typed Angular client from the OpenAPI spec.
+       DTO-first: .NET controllers define the contract; Angular consumes it. -->
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <NSwag Include="ai-hub.nswag.json" />
   </ItemGroup>
 
 </Project>

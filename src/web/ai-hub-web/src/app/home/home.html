@@ -1,0 +1,50 @@
+<section class="hero">
+  <h1>Find the best AI you can use <span class="hl">right now</span>.</h1>
+  <p class="sub">
+    Compare free AI APIs, models, pricing, and local hardware requirements —
+    one place for discovering, comparing, and running AI.
+  </p>
+
+  <div class="search">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-icon matPrefix>search</mat-icon>
+      <input
+        matInput
+        placeholder="Search models, providers, tools, or ask what you need..."
+        [(ngModel)]="query"
+        (keyup.enter)="search()"
+      />
+    </mat-form-field>
+    <button mat-flat-button color="primary" (click)="search()">Search</button>
+  </div>
+
+  <div class="examples">
+    @for (ex of examples; track ex) {
+      <button mat-stroked-button (click)="query = ex; search()">{{ ex }}</button>
+    }
+  </div>
+
+  <div class="actions">
+    <button mat-flat-button color="primary" (click)="go('/free-ai')">Explore Free AI</button>
+    <button mat-stroked-button (click)="go('/discover')">Find a Model</button>
+    <button mat-stroked-button (click)="go('/local-ai/can-i-run-it')">Can I Run It?</button>
+    <button mat-stroked-button (click)="go('/compare')">Compare Prices</button>
+  </div>
+</section>
+
+<section class="snapshot">
+  <div class="stat"><span class="num">—</span><span class="lbl">free models</span></div>
+  <div class="stat"><span class="num">—</span><span class="lbl">providers</span></div>
+  <div class="stat"><span class="num">—</span><span class="lbl">free API offers</span></div>
+  <div class="stat"><span class="num">—</span><span class="lbl">updated today</span></div>
+  <div class="stat"><span class="num">—</span><span class="lbl">pricing changes this week</span></div>
+</section>
+
+<section class="placeholder-note">
+  <mat-icon>construction</mat-icon>
+  <span>
+    Live data, featured offers, change tracking, and calculators are populated in
+    later phases. Foundation (Phase 0) establishes the data model, API, and this
+    SSR-enabled shell.
+  </span>
+</section>
