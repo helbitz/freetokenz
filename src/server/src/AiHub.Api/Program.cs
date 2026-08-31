@@ -51,6 +51,13 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// ---- Seed data (idempotent, runs once in Development) ----
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<SeedService>().SeedAsync();
+}
+
 // ---- Pipeline ----
 app.UseCors("AngularDev");
 
