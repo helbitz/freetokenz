@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { Shell } from './shell/shell';
 import { Home } from './home/home';
+import { SearchComponent } from './search/search.component';
 
 export const routes: Routes = [
   {
@@ -8,6 +9,7 @@ export const routes: Routes = [
     component: Shell,
     children: [
       { path: '', component: Home },
+      { path: 'search', component: SearchComponent },
       { path: 'discover', loadChildren: () => import('./modules/discover/discover.routes').then(m => m.DISCOVER_ROUTES) },
       { path: 'compare', loadChildren: () => import('./modules/compare/compare.routes').then(m => m.COMPARE_ROUTES) },
       { path: 'local-ai', loadChildren: () => import('./modules/local-ai/local-ai.routes').then(m => m.LOCAL_AI_ROUTES) },
