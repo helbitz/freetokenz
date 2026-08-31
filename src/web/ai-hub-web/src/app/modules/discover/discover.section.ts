@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
-import { SectionPlaceholder } from '../../shared/components/section-placeholder.component';
+import { FreeAiComponent } from './free-ai/free-ai.component';
 
 /** DISCOVER section — §5. Lazy-loaded. Sub-pages: free-ai, models, providers, tools, agents, rankings. */
 @Component({
   selector: 'ai-discover',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, FreeAiComponent],
   template: `
     <nav class="sub">
       <a routerLink="free-ai" routerLinkActive="active">Free AI</a>

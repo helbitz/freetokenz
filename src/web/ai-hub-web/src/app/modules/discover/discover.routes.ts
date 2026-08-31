@@ -5,6 +5,7 @@ import { ProvidersComponent } from './providers/providers.component';
 import { ProviderDetailComponent } from './providers/provider-detail.component';
 import { ModelsComponent } from './models/models.component';
 import { ModelDetailComponent } from './models/model-detail.component';
+import { FreeAiComponent } from './free-ai/free-ai.component';
 
 export const DISCOVER_ROUTES: Routes = [
   {
@@ -23,7 +24,7 @@ export const DISCOVER_ROUTES: Routes = [
           { label: 'Rankings', route: 'rankings' }
         ]
       } },
-      { path: 'free-ai', component: SectionPlaceholder, data: {
+      { path: 'free-ai', component: FreeAiComponent, data: {
         title: 'Free AI',
         subtitle: 'Cloud AI models accessible at no monetary cost. Primary feature (§7).',
         links: [
