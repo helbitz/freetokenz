@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { SectionPlaceholder } from '../../shared/components/section-placeholder.component';
 import { PricingComponent } from './pricing.component';
+import { CompareComponent } from '../../compare/compare-view.component';
 
 export const COMPARE_ROUTES: Routes = [
   { path: '', component: SectionPlaceholder, data: {
@@ -15,5 +16,7 @@ export const COMPARE_ROUTES: Routes = [
     ]
   } },
   { path: 'pricing', component: PricingComponent, data: {
-    title: 'Pricing Comparison', subtitle: 'Compare input/output costs across providers (§12).' } }
+    title: 'Pricing Comparison', subtitle: 'Compare input/output costs across providers (§12).' } },
+  { path: 'compare', component: CompareComponent, data: {
+    title: 'Compare', subtitle: 'Side-by-side comparison (§34).' } }
 ];
