@@ -1,3 +1,4 @@
+using AiHub.Api.Services;
 using AiHub.Domain;
 using AiHub.Jobs.Hangfire;
 using Hangfire;
@@ -28,6 +29,11 @@ builder.Services.AddTransient<IJobRegistrar, JobRegistrar>();
 builder.Services.AddSignalR();
 
 // ---- MVC / Controllers ----
+builder.Services.AddScoped<ProviderService>();
+builder.Services.AddScoped<ModelService>();
+builder.Services.AddScoped<FreeOfferService>();
+builder.Services.AddScoped<PricingService>();
+builder.Services.AddScoped<ChangeEventService>();
 builder.Services.AddControllers();
 
 // ---- OpenAPI / NSwag (Phase 0.8: TS client generation source) ----

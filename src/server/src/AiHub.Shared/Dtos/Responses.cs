@@ -83,4 +83,5 @@ public class ChangeEventDto
     public string? NewValue { get; set; }
     public string? Confidence { get; set; }
     public bool ManuallyVerified { get; set; }
+    public string? SourceUrl { get; set; }
 }
