@@ -17,6 +17,9 @@ public class ProviderDetailDto
     public string? Confidence { get; set; }
     public ProvenanceDto? Provenance { get; set; }
     public List<ModelSummaryDto> Models { get; set; } = new();
+    public List<FreeOfferSummaryDto> FreeOffers { get; set; } = new();
+    public List<PricingComparisonDto> PricingPlans { get; set; } = new();
+    public List<ChangeEventDto> RecentChanges { get; set; } = new();
 }
 
 /// <summary>Extended model detail (IDEA §10).</summary>

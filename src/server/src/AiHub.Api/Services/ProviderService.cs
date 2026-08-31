@@ -1,4 +1,5 @@
 using AiHub.Domain;
+using AiHub.Domain.Common;
 using AiHub.Domain.Entities;
 using AiHub.Shared;
 using AiHub.Shared.Dtos;
@@ -6,21 +7,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AiHub.Api.Services;
 
-/// <summary>
-/// Provider queries + projections (IDEA §11). Single source of truth is the
-/// ApplicationDbContext; this service owns the read projections into DTOs.
-/// </summary>
 public class ProviderService
 {
     private readonly ApplicationDbContext _db;
-
     public ProviderService(ApplicationDbContext db) => _db = db;
 
     public async Task<PagedResult<ProviderSummaryDto>> ListAsync(string? q, int page, int pageSize)
     {
-        var query = _db.Providers.AsNoTracking();
-        if (!string.IsNullOrWhiteSpace(q))
-            query = query.Where(p => p.Name.Contains(q) || p.Slug.Contains(q));
+        var query = _db.Providers.AsNoTracking().AsQueryable();
+        if (!string.IsNullOrEmpty(q))
+            query = query.Where(p => EF.Functions.Like(p.Name, $"%{q}%"));
 
         var total = await query.CountAsync();
         var items = await query
@@ -35,13 +31,7 @@ public class ProviderService
                 LogoStorageKey = p.LogoStorageKey,
                 ApiCompatible = p.ApiCompatible,
                 OpenAiCompatible = p.OpenAiCompatible,
-                ReliabilityScore = p.ReliabilityScore,
-                Provenance = new ProvenanceDto
-                {
-                    Confidence = p.Confidence.ToString(),
-                    LastVerifiedUtc = p.LastVerifiedUtc,
-                    FreshnessCategory = Freshness.For(p.LastVerifiedUtc)
-                }
+                ReliabilityScore = p.ReliabilityScore
             })
             .ToListAsync();
 
@@ -52,10 +42,13 @@ public class ProviderService
     {
         var p = await _db.Providers.AsNoTracking()
             .Include(x => x.ProviderModels).ThenInclude(pm => pm.Model)
+            .Include(x => x.ProviderModels).ThenInclude(pm => pm.FreeOffers)
+            .Include(x => x.ProviderModels).ThenInclude(pm => pm.PricingPlans)
+            .Include(x => x.ChangeEvents)
             .FirstOrDefaultAsync(x => x.Slug == slug);
         if (p is null) return null;
 
-        return new ProviderDetailDto
+        var dto = new ProviderDetailDto
         {
             Id = p.Id,
             Slug = p.Slug,
@@ -87,7 +80,65 @@ public class ProviderService
                     ContextWindow = pm.Model.ContextWindow,
                     Modalities = pm.Model.Modalities.ToString()
                 })
+                .ToList(),
+            FreeOffers = p.ProviderModels
+                .Where(pm => pm.Model != null && pm.FreeOffers.Any())
+                .SelectMany(pm => pm.FreeOffers, (pm, fo) => new { M = pm.Model, fo })
+                .Select(x => new FreeOfferSummaryDto
+                {
+                    Id = x.fo.Id,
+                    ProviderName = p.Name,
+                    ModelName = x.M.Name,
+                    AccessType = x.fo.AccessType.ToString(),
+                    RequestsPerDay = x.fo.RequestsPerDay,
+                    RequestsPerMinute = x.fo.RequestsPerMinute,
+                    InputTokensPerMonth = x.fo.InputTokensPerMonth,
+                    OutputTokensPerMonth = x.fo.OutputTokensPerMonth,
+                    ContextWindow = x.fo.ContextWindow,
+                    ToolCalling = x.fo.Capabilities.HasFlag(CapabilityFlags.ToolCalling),
+                    Vision = x.fo.Capabilities.HasFlag(CapabilityFlags.Vision),
+                    Api = x.fo.AccessType == AccessType.CompletelyFree
+                        || x.fo.AccessType == AccessType.FreeTier
+                        || x.fo.AccessType == AccessType.FreeWithDailyQuota
+                        || x.fo.AccessType == AccessType.FreeWithMonthlyQuota,
+                    Provenance = new ProvenanceDto { LastVerifiedUtc = x.fo.LastVerifiedUtc }
+                })
+                .ToList(),
+            PricingPlans = p.ProviderModels
+                .Where(pm => pm.Model != null && pm.PricingPlans.Any())
+                .SelectMany(pm => pm.PricingPlans, (pm, pp) => new { M = pm.Model, pp })
+                .Select(x => new PricingComparisonDto
+                {
+                    Id = x.pp.Id,
+                    ModelName = x.M.Name,
+                    ProviderName = p.Name,
+                    InputCostPerM = x.pp.InputCostPerM,
+                    OutputCostPerM = x.pp.OutputCostPerM,
+                    CachedInputCostPerM = x.pp.CachedInputCostPerM,
+                    BatchCostPerM = x.pp.BatchCostPerM,
+                    HasFreeTier = x.pp.HasFreeTier,
+                    ContextWindow = x.M.ContextWindow
+                })
+                .ToList(),
+            RecentChanges = p.ChangeEvents
+                .OrderByDescending(c => c.OccurredAtUtc)
+                .Take(10)
+                .Select(c => new ChangeEventDto
+                {
+                    Id = c.Id,
+                    ChangeType = c.ChangeType.ToString(),
+                    ModelName = c.Model?.Name,
+                    ProviderName = p.Name,
+                    OccurredAtUtc = c.OccurredAtUtc,
+                    OldValue = c.OldValue,
+                    NewValue = c.NewValue,
+                    Confidence = c.Confidence.ToString(),
+                    ManuallyVerified = c.ManuallyVerified,
+                    SourceUrl = c.Source?.Url
+                })
                 .ToList()
         };
+
+        return dto;
     }
 }
