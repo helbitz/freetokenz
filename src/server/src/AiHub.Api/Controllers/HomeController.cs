@@ -1,4 +1,5 @@
 using AiHub.Api.Services;
+using AiHub.Shared;
 using AiHub.Shared.Dtos;
 using Microsoft.AspNetCore.Mvc;
 
@@ -19,6 +20,6 @@ public class HomeController : ControllerBase
     public async Task<ActionResult<ApiResponse<HomeDto>>> Get()
     {
         var data = await _home.GetHomeDataAsync();
-        return ApiResponse.Ok(data);
+        return ApiResponse<HomeDto>.Ok(data);
     }
 }

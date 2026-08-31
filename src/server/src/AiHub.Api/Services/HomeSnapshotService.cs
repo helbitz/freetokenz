@@ -1,5 +1,7 @@
-using AiHub.Shared.Dtos;
 using AiHub.Domain;
+using AiHub.Domain.Common;
+using AiHub.Domain.Entities;
+using AiHub.Shared.Dtos;
 using Microsoft.EntityFrameworkCore;
 
 namespace AiHub.Api.Services;
@@ -28,8 +30,8 @@ public class HomeSnapshotService
             UpdatedTodayCount = await _db.Models.CountAsync(m => m.LastVerifiedUtc >= today),
             PricingChangesThisWeekCount = await _db.ChangeEvents
                 .CountAsync(c => c.OccurredAtUtc >= weekAgo
-                    && (c.ChangeType == Domain.Enums.ChangeType.PriceIncreased
-                        || c.ChangeType == Domain.Enums.ChangeType.PriceDecreased))
+                    && (c.ChangeType == ChangeType.PriceIncreased
+                        || c.ChangeType == ChangeType.PriceDecreased))
         };
 
         var featured = await _db.FreeOffers
@@ -43,21 +45,21 @@ public class HomeSnapshotService
             .Select(fo => new FreeOfferSummaryDto
             {
                 Id = fo.Id,
-                ProviderName = fo.ProviderModel.Provider?.Name ?? "",
-                ModelName = fo.ProviderModel.Model?.Name ?? "",
+                ProviderName = fo.ProviderModel.Provider != null ? fo.ProviderModel.Provider.Name : "",
+                ModelName = fo.ProviderModel.Model != null ? fo.ProviderModel.Model.Name : "",
                 AccessType = fo.AccessType.ToString(),
                 RequestsPerDay = fo.RequestsPerDay,
                 RequestsPerMinute = fo.RequestsPerMinute,
                 InputTokensPerMonth = fo.InputTokensPerMonth,
                 OutputTokensPerMonth = fo.OutputTokensPerMonth,
                 ContextWindow = fo.ContextWindow,
-                ToolCalling = fo.Capabilities.HasFlag(Domain.Enums.CapabilityFlags.ToolCalling),
-                Vision = fo.Capabilities.HasFlag(Domain.Enums.CapabilityFlags.Vision),
-                Api = fo.AccessType == Domain.Enums.AccessType.Free || fo.AccessType == Domain.Enums.AccessType.Freemium,
-                Provenance = new Dtos.ProvenanceDto
-                {
-                    LastVerifiedUtc = fo.LastVerifiedUtc?.ToString("O")
-                }
+                ToolCalling = fo.Capabilities.HasFlag(CapabilityFlags.ToolCalling),
+                Vision = fo.Capabilities.HasFlag(CapabilityFlags.Vision),
+                Api = fo.AccessType == AccessType.CompletelyFree
+                    || fo.AccessType == AccessType.FreeTier
+                    || fo.AccessType == AccessType.FreeWithDailyQuota
+                    || fo.AccessType == AccessType.FreeWithMonthlyQuota,
+                Provenance = new ProvenanceDto { LastVerifiedUtc = fo.LastVerifiedUtc }
             })
             .ToListAsync();
 
@@ -69,14 +71,14 @@ public class HomeSnapshotService
             {
                 Id = c.Id,
                 ChangeType = c.ChangeType.ToString(),
-                ModelName = c.ProviderModel?.Model?.Name,
-                ProviderName = c.ProviderModel?.Provider?.Name,
+                ModelName = c.Model != null ? c.Model.Name : null,
+                ProviderName = c.Provider != null ? c.Provider.Name : null,
                 OccurredAtUtc = c.OccurredAtUtc,
                 OldValue = c.OldValue,
                 NewValue = c.NewValue,
                 Confidence = c.Confidence.ToString(),
                 ManuallyVerified = c.ManuallyVerified,
-                SourceUrl = c.SourceUrl
+                SourceUrl = c.Source != null ? c.Source.Url : null,
             })
             .ToListAsync();
 
@@ -93,10 +95,10 @@ public class HomeSnapshotService
                 Developer = m.Developer,
                 ParameterCountB = m.ParameterCountB,
                 ContextWindow = m.ContextWindow,
-                Modalities = m.Modalities,
-                Provenance = new Dtos.ProvenanceDto
+                Modalities = m.Modalities.ToString(),
+                Provenance = new ProvenanceDto
                 {
-                    LastVerifiedUtc = m.LastVerifiedUtc?.ToString("O")
+                    LastVerifiedUtc = m.LastVerifiedUtc
                 }
             })
             .ToListAsync();
@@ -130,10 +132,10 @@ public class HomeSnapshotService
             Developer = spotlight.Developer,
             ParameterCountB = spotlight.ParameterCountB,
             ContextWindow = spotlight.ContextWindow,
-            Modalities = spotlight.Modalities,
-            Provenance = new Dtos.ProvenanceDto
+            Modalities = spotlight.Modalities.ToString(),
+            Provenance = new ProvenanceDto
             {
-                LastVerifiedUtc = spotlight.LastVerifiedUtc?.ToString("O")
+                LastVerifiedUtc = spotlight.LastVerifiedUtc
             }
         };
 
