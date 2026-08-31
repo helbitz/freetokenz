@@ -34,6 +34,7 @@ builder.Services.AddScoped<ModelService>();
 builder.Services.AddScoped<FreeOfferService>();
 builder.Services.AddScoped<PricingService>();
 builder.Services.AddScoped<ChangeEventService>();
+builder.Services.AddScoped<HomeSnapshotService>();
 builder.Services.AddControllers();
 
 // ---- OpenAPI / NSwag (Phase 0.8: TS client generation source) ----
