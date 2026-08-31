@@ -1,6 +1,8 @@
 import { Routes } from '@angular/router';
 import { DiscoverSection } from './discover.section';
 import { SectionPlaceholder } from '../../shared/components/section-placeholder.component';
+import { ProvidersComponent } from './providers/providers.component';
+import { ProviderDetailComponent } from './providers/provider-detail.component';
 
 export const DISCOVER_ROUTES: Routes = [
   {
@@ -30,8 +32,10 @@ export const DISCOVER_ROUTES: Routes = [
       } },
       { path: 'models', component: SectionPlaceholder, data: {
         title: 'Models', subtitle: 'Normalized model database (§9).' } },
-      { path: 'providers', component: SectionPlaceholder, data: {
+      { path: 'providers', component: ProvidersComponent, data: {
         title: 'Providers', subtitle: 'Provider profiles + free tier (§11).' } },
+      { path: 'providers/:slug', component: ProviderDetailComponent, data: {
+        title: 'Provider', subtitle: 'Provider detail (§11).' } },
       { path: 'tools', component: SectionPlaceholder, data: {
         title: 'AI Tools', subtitle: 'AI software directory (§20).' } },
       { path: 'agents', component: SectionPlaceholder, data: {
