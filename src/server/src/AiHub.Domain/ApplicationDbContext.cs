@@ -56,11 +56,11 @@ public class ApplicationDbContext : DbContext
     public DbSet<ForumCategory> ForumCategories => Set<ForumCategory>();
     public DbSet<ForumThread> ForumThreads => Set<ForumThread>();
     public DbSet<ForumPost> ForumPosts => Set<ForumPost>();
-
-    // ---- Tracking ----
     public DbSet<ChangeEvent> ChangeEvents => Set<ChangeEvent>();
     public DbSet<Source> Sources => Set<Source>();
     public DbSet<WikiEntry> WikiEntries => Set<WikiEntry>();
+    public DbSet<CandidateChange> CandidateChanges => Set<CandidateChange>();
+    public DbSet<FreshnessSummary> FreshnessSummaries => Set<FreshnessSummary>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -265,6 +265,8 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<NewsArticle>().HasIndex(n => n.PublishedDate);
         modelBuilder.Entity<WikiEntry>().HasIndex(w => w.Term);
         modelBuilder.Entity<WikiEntry>().HasIndex(w => w.Category);
+        modelBuilder.Entity<CandidateChange>().HasIndex(c => c.Status);
+        modelBuilder.Entity<CandidateChange>().HasIndex(c => c.DetectedAtUtc);
     }
 
     private static void ConfigureEnums(ModelBuilder modelBuilder)
