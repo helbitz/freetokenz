@@ -8,6 +8,10 @@
     </mat-card-header>
     <mat-card-content>
       @if (item.summary) { <p class="summary">{{ item.summary }}</p> }
+      @if (item.contentMarkdown) {
+        <div class="content" [innerHTML]="item.contentMarkdown"></div>
+      }
+      <p class="provenance">Verified: {{ item.provenance?.lastVerifiedUtc | date:'mediumDate' }}</p>
     </mat-card-content>
     <mat-card-actions>
       <a mat-button routerLink="/news">← More News</a>
@@ -16,5 +20,8 @@
 </section>
 
 <ng-template #loading>
-  <section class="loading"><mat-icon>hourglass_empty</mat-icon><span>Loading…</span></section>
+  <section class="loading">
+    <mat-spinner></mat-spinner>
+    <span>Loading…</span>
+  </section>
 </ng-template>

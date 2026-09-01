@@ -42,7 +42,7 @@ export interface TutorialDetailDto extends TutorialSummaryDto {
   version: number;
 }
 
-// WikiGlossary DTOs (mirrors AiHub.Shared.Dtos.WikiGlossaryDto / WikiEntryDto)
+// Wiki glossary DTOs (mirrors AiHub.Shared.Dtos.WikiGlossaryDto / WikiEntryDto)
 export interface WikiGlossaryDto {
   id: string;
   slug: string;
@@ -84,25 +84,4 @@ export interface ContentVersionDto {
   contentMarkdown: string | null;
   changedAtUtc: string;
   changedBy: string | null;
-}
-
-// WikiGlossary DTOs (mirrors AiHub.Shared.Dtos.WikiGlossaryDto / WikiEntryDto)
-export interface WikiGlossaryDto {
-  id: string;
-  slug: string;
-  title: string;
-  summary: string | null;
-  category: string | null;
-  contentMarkdown: string | null;
-  relatedModels: string[];
-  relatedTutorials: string[];
-}
-
-export interface WikiEntryDto {
-  id: string;
-  slug: string;
-  term: string;
-  definition: string;
-  category: string | null;
-  seeAlso: string[];
 }

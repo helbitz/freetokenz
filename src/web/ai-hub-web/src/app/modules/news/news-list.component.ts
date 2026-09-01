@@ -7,13 +7,14 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatCardModule } from '@angular/material/card';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ApiClient } from '../../core/api-client';
 import { NewsSummaryDto } from '../../shared/models/news-dto';
 
 @Component({
   selector: 'ai-news-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatCardModule],
+  imports: [CommonModule, FormsModule, RouterLink, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatCardModule, MatProgressSpinnerModule],
   templateUrl: './news-list.html',
   styleUrls: ['./news.scss']
 })
@@ -29,9 +30,14 @@ export class NewsList implements OnInit {
 
   load() {
     this.loading.set(true);
-    this.api.get<{ items: NewsSummaryDto[] }>('/api/news?page=1&pageSize=20').subscribe({
+    const params = this.query ? `?page=1&pageSize=20&category=${this.query}` : '?page=1&pageSize=20';
+    this.api.get<{ items: NewsSummaryDto[] }>(`/api/news${params}`).subscribe({
       next: res => { this.items = res?.items ?? []; this.loading.set(false); },
       error: () => this.loading.set(false)
     });
+  }
+
+  trackById(index: number, item: NewsSummaryDto): string {
+    return item.id;
   }
 }
