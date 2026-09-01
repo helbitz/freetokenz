@@ -85,3 +85,24 @@ export interface ContentVersionDto {
   changedAtUtc: string;
   changedBy: string | null;
 }
+
+// WikiGlossary DTOs (mirrors AiHub.Shared.Dtos.WikiGlossaryDto / WikiEntryDto)
+export interface WikiGlossaryDto {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string | null;
+  category: string | null;
+  contentMarkdown: string | null;
+  relatedModels: string[];
+  relatedTutorials: string[];
+}
+
+export interface WikiEntryDto {
+  id: string;
+  slug: string;
+  term: string;
+  definition: string;
+  category: string | null;
+  seeAlso: string[];
+}

@@ -45,3 +45,26 @@ public class TutorialDetailDto : TutorialSummaryDto
     public string? SoftwareVersions { get; set; }
     public int Version { get; set; }
 }
+
+// Wiki glossary DTOs (IDEA §28)
+public class WikiGlossaryDto
+{
+    public Guid Id { get; set; }
+    public string Slug { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+    public string? Summary { get; set; }
+    public string? Category { get; set; }
+    public string? ContentMarkdown { get; set; }
+    public List<string> RelatedModels { get; set; } = new();
+    public List<string> RelatedTutorials { get; set; } = new();
+}
+
+public class WikiEntryDto
+{
+    public Guid Id { get; set; }
+    public string Slug { get; set; } = string.Empty;
+    public string Term { get; set; } = string.Empty;
+    public string? Definition { get; set; }
+    public string? Category { get; set; }
+    public List<string> SeeAlso { get; set; } = new();
+}

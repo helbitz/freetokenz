@@ -463,6 +463,7 @@ public class SeedService
 
         await SeedNewsAsync();
         await SeedTutorialsAsync();
+        await SeedWikiEntriesAsync();
     }
 
     private async Task SeedNewsAsync()
@@ -586,6 +587,90 @@ public class SeedService
         };
 
         _db.Tutorials.AddRange(tutorials);
+        await _db.SaveChangesAsync();
+    }
+
+    private async Task SeedWikiEntriesAsync()
+    {
+        if (await _db.WikiEntries.AnyAsync()) return;
+
+        var wiki = new[]
+        {
+            new WikiEntry
+            {
+                Slug = "gguf", Term = "What is GGUF?",
+                Definition = "GGUF (GPT-Generated Unified Format) is a file format for storing quantized large language models.",
+                Category = "Formats", SeeAlso = new List<string> { "quantization", "llama.cpp", "vLLM" }
+            },
+            new WikiEntry
+            {
+                Slug = "quantization", Term = "Quantization explained",
+                Definition = "Quantization reduces model size and memory usage by representing weights with fewer bits.",
+                Category = "Concepts", SeeAlso = new List<string> { "gguf", "awq", "gptq", "vram-calculator" }
+            },
+            new WikiEntry
+            {
+                Slug = "kv-cache", Term = "What is KV cache?",
+                Definition = "Key-Value (KV) cache stores previously computed attention keys and values to avoid redundant computation during inference.",
+                Category = "Algorithms", SeeAlso = new List<string> { "vram-calculator", "flash-attention", "llama.cpp" }
+            },
+            new WikiEntry
+            {
+                Slug = "flash-attention", Term = "Flash Attention",
+                Definition = "Flash Attention is an optimized attention algorithm that reduces memory complexity from O(n^2) to O(n).",
+                Category = "Algorithms", SeeAlso = new List<string> { "kv-cache", "attention", "transformer" }
+            },
+            new WikiEntry
+            {
+                Slug = "moe", Term = "Mixture of Experts (MoE)",
+                Definition = "MoE is a neural network architecture that routes input to a subset of expert networks.",
+                Category = "Concepts", SeeAlso = new List<string> { "transformer", "mixtral", "routing" }
+            },
+            new WikiEntry
+            {
+                Slug = "speculative-decoding", Term = "Speculative Decoding",
+                Definition = "Speculative decoding accelerates inference by using a small draft model to propose tokens.",
+                Category = "Algorithms", SeeAlso = new List<string> { "llama.cpp", "vLLM", "inference" }
+            },
+            new WikiEntry
+            {
+                Slug = "tensor-parallelism", Term = "Tensor Parallelism",
+                Definition = "Tensor parallelism splits individual weight matrices across multiple GPUs.",
+                Category = "Concepts", SeeAlso = new List<string> { "vllm", "gpu", "inference" }
+            },
+            new WikiEntry
+            {
+                Slug = "context-length", Term = "Context Length",
+                Definition = "Context length is the maximum number of tokens a model can process in a single prompt.",
+                Category = "Concepts", SeeAlso = new List<string> { "vram-calculator", "kv-cache", "transformer" }
+            },
+            new WikiEntry
+            {
+                Slug = "batch-size", Term = "Batch Size",
+                Definition = "Batch size determines how many prompts are processed simultaneously.",
+                Category = "Concepts", SeeAlso = new List<string> { "vllm", "throughput", "inference" }
+            },
+            new WikiEntry
+            {
+                Slug = "tool-calling", Term = "Tool Calling",
+                Definition = "Tool calling enables models to invoke external functions and APIs.",
+                Category = "Concepts", SeeAlso = new List<string> { "agents", "function-calling", "rag" }
+            },
+            new WikiEntry
+            {
+                Slug = "rag", Term = "RAG (Retrieval-Augmented Generation)",
+                Definition = "RAG augments LLM outputs by retrieving relevant documents from an external knowledge base.",
+                Category = "Concepts", SeeAlso = new List<string> { "tool-calling", "embedding", "vector-database" }
+            },
+            new WikiEntry
+            {
+                Slug = "llama-cpp", Term = "llama.cpp",
+                Definition = "llama.cpp is a portable, high-performance inference framework for LLMs.",
+                Category = "Tools", SeeAlso = new List<string> { "gguf", "quantization", "vram-calculator", "can-i-run-it" }
+            }
+        };
+
+        _db.WikiEntries.AddRange(wiki);
         await _db.SaveChangesAsync();
     }
 }

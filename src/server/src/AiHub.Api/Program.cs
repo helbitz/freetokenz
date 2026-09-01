@@ -41,6 +41,7 @@ builder.Services.AddScoped<RuntimeService>();
 builder.Services.AddScoped<VramCalculatorService>();
 builder.Services.AddScoped<NewsService>();
 builder.Services.AddScoped<TutorialService>();
+builder.Services.AddScoped<WikiGlossaryService>();
 builder.Services.AddControllers();
 
 // ---- OpenAPI / NSwag (Phase 0.8: TS client generation source) ----
