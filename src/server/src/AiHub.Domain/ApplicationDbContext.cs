@@ -61,6 +61,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<WikiEntry> WikiEntries => Set<WikiEntry>();
     public DbSet<CandidateChange> CandidateChanges => Set<CandidateChange>();
     public DbSet<FreshnessSummary> FreshnessSummaries => Set<FreshnessSummary>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
