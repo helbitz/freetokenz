@@ -36,6 +36,9 @@ builder.Services.AddScoped<PricingService>();
 builder.Services.AddScoped<ChangeEventService>();
 builder.Services.AddScoped<HomeSnapshotService>();
 builder.Services.AddScoped<SearchService>();
+builder.Services.AddScoped<HardwareService>();
+builder.Services.AddScoped<RuntimeService>();
+builder.Services.AddScoped<VramCalculatorService>();
 builder.Services.AddControllers();
 
 // ---- OpenAPI / NSwag (Phase 0.8: TS client generation source) ----

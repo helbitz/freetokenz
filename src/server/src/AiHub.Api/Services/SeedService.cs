@@ -27,6 +27,8 @@ public class SeedService
         await _db.SaveChangesAsync();
         await SeedChangeEventsAsync();
         await _db.SaveChangesAsync();
+        await SeedHardwareAndRuntimesAsync();
+        await _db.SaveChangesAsync();
     }
 
     private async Task SeedProvidersAsync()
@@ -275,5 +277,188 @@ public class SeedService
         };
 
         _db.ChangeEvents.AddRange(events);
+    }
+
+    private async Task SeedHardwareAndRuntimesAsync()
+    {
+        // Seed hardware (IDEA §23) — only if none exist yet
+        if (!await _db.Hardware.AnyAsync())
+        {
+            var hw = new[]
+            {
+                new Hardware
+                {
+                    Slug = "rtx-4090", Name = "NVIDIA RTX 4090", Manufacturer = "NVIDIA", Kind = "GPU",
+                    VramGb = 24, MemoryBandwidthGbps = 1008, Architecture = "Ada Lovelace",
+                    SupportsFp16 = true, SupportsBf16 = true, SupportsTensor = true,
+                    TypicalPowerW = 450, ApproxPriceUsd = 1599, Confidence = ConfidenceLevel.Verified,
+                    PriceVerifiedUtc = DateTime.UtcNow.AddDays(-1), CreatedAtUtc = DateTime.UtcNow.AddDays(-30)
+                },
+                new Hardware
+                {
+                    Slug = "rtx-4070-ti", Name = "NVIDIA RTX 4070 Ti", Manufacturer = "NVIDIA", Kind = "GPU",
+                    VramGb = 16, MemoryBandwidthGbps = 504, Architecture = "Ada Lovelace",
+                    SupportsFp16 = true, SupportsBf16 = true, SupportsTensor = true,
+                    TypicalPowerW = 285, ApproxPriceUsd = 799, Confidence = ConfidenceLevel.Verified,
+                    PriceVerifiedUtc = DateTime.UtcNow.AddDays(-1), CreatedAtUtc = DateTime.UtcNow.AddDays(-30)
+                },
+                new Hardware
+                {
+                    Slug = "rtx-4070-super", Name = "NVIDIA RTX 4070 Super", Manufacturer = "NVIDIA", Kind = "GPU",
+                    VramGb = 16, MemoryBandwidthGbps = 504, Architecture = "Ada Lovelace",
+                    SupportsFp16 = true, SupportsBf16 = true, SupportsTensor = true,
+                    TypicalPowerW = 220, ApproxPriceUsd = 599, Confidence = ConfidenceLevel.Verified,
+                    PriceVerifiedUtc = DateTime.UtcNow.AddDays(-1), CreatedAtUtc = DateTime.UtcNow.AddDays(-30)
+                },
+                new Hardware
+                {
+                    Slug = "rtx-3060-12gb", Name = "NVIDIA RTX 3060 12GB", Manufacturer = "NVIDIA", Kind = "GPU",
+                    VramGb = 12, MemoryBandwidthGbps = 360, Architecture = "Ampere",
+                    SupportsFp16 = true, SupportsBf16 = true, SupportsTensor = true,
+                    TypicalPowerW = 170, ApproxPriceUsd = 299, Confidence = ConfidenceLevel.Verified,
+                    PriceVerifiedUtc = DateTime.UtcNow.AddDays(-1), CreatedAtUtc = DateTime.UtcNow.AddDays(-30)
+                },
+                new Hardware
+                {
+                    Slug = "rtx-4060-ti", Name = "NVIDIA RTX 4060 Ti 16GB", Manufacturer = "NVIDIA", Kind = "GPU",
+                    VramGb = 16, MemoryBandwidthGbps = 288, Architecture = "Ada Lovelace",
+                    SupportsFp16 = true, SupportsBf16 = true, SupportsTensor = true,
+                    TypicalPowerW = 165, ApproxPriceUsd = 499, Confidence = ConfidenceLevel.Verified,
+                    PriceVerifiedUtc = DateTime.UtcNow.AddDays(-1), CreatedAtUtc = DateTime.UtcNow.AddDays(-30)
+                },
+                new Hardware
+                {
+                    Slug = "apple-m4-max", Name = "Apple M4 Max", Manufacturer = "Apple", Kind = "AppleSilicon",
+                    VramGb = 128, MemoryBandwidthGbps = 546, Architecture = "M4 Max",
+                    SupportsFp16 = true, SupportsBf16 = true, SupportsTensor = true,
+                    TypicalPowerW = null, ApproxPriceUsd = 1399, Confidence = ConfidenceLevel.Verified,
+                    PriceVerifiedUtc = DateTime.UtcNow.AddDays(-1), CreatedAtUtc = DateTime.UtcNow.AddDays(-30)
+                },
+                new Hardware
+                {
+                    Slug = "amd-rx-7900-xt", Name = "AMD Radeon RX 7900 XT", Manufacturer = "AMD", Kind = "GPU",
+                    VramGb = 20, MemoryBandwidthGbps = 960, Architecture = "RDNA 3",
+                    SupportsFp16 = true, SupportsBf16 = true, SupportsTensor = true,
+                    TypicalPowerW = 315, ApproxPriceUsd = 899, Confidence = ConfidenceLevel.CommunityReported,
+                    PriceVerifiedUtc = DateTime.UtcNow.AddDays(-7), CreatedAtUtc = DateTime.UtcNow.AddDays(-30)
+                },
+                new Hardware
+                {
+                    Slug = "intel-arc-a770", Name = "Intel Arc A770 16GB", Manufacturer = "Intel", Kind = "GPU",
+                    VramGb = 16, MemoryBandwidthGbps = 512, Architecture = "Xe2",
+                    SupportsFp16 = true, SupportsBf16 = true, SupportsTensor = true,
+                    TypicalPowerW = 225, ApproxPriceUsd = 329, Confidence = ConfidenceLevel.CommunityReported,
+                    PriceVerifiedUtc = DateTime.UtcNow.AddDays(-7), CreatedAtUtc = DateTime.UtcNow.AddDays(-30)
+                },
+                new Hardware
+                {
+                    Slug = "amd-rx-7600-xt", Name = "AMD Radeon RX 7600 XT", Manufacturer = "AMD", Kind = "GPU",
+                    VramGb = 16, MemoryBandwidthGbps = 288, Architecture = "RDNA 3",
+                    SupportsFp16 = true, SupportsBf16 = true, SupportsTensor = true,
+                    TypicalPowerW = 165, ApproxPriceUsd = 279, Confidence = ConfidenceLevel.CommunityReported,
+                    PriceVerifiedUtc = DateTime.UtcNow.AddDays(-7), CreatedAtUtc = DateTime.UtcNow.AddDays(-30)
+                },
+                new Hardware
+                {
+                    Slug = "nvidia-rtx-4060", Name = "NVIDIA RTX 4060 8GB", Manufacturer = "NVIDIA", Kind = "GPU",
+                    VramGb = 8, MemoryBandwidthGbps = 192, Architecture = "Ada Lovelace",
+                    SupportsFp16 = true, SupportsBf16 = true, SupportsTensor = true,
+                    TypicalPowerW = 115, ApproxPriceUsd = 299, Confidence = ConfidenceLevel.Verified,
+                    PriceVerifiedUtc = DateTime.UtcNow.AddDays(-1), CreatedAtUtc = DateTime.UtcNow.AddDays(-30)
+                }
+            };
+            _db.Hardware.AddRange(hw);
+            await _db.SaveChangesAsync();
+        }
+
+        // Seed runtimes (IDEA §19) — only if none exist yet
+        if (!await _db.Runtimes.AnyAsync())
+        {
+            var runtimes = new[]
+            {
+                new Runtime
+                {
+                    Slug = "llama-cpp", Name = "llama.cpp",
+                    Description = "The most popular GGML/GGUF inference engine. Lightweight, cross-platform, excellent quantization support.",
+                    SupportsWindows = true, SupportsLinux = true, SupportsMacos = true,
+                    SupportsNvidia = true, SupportsAmd = true, SupportsIntel = true, SupportsAppleSilicon = true,
+                    MultiGpu = true, ToolCalling = true, InstallationDifficulty = 3,
+                    GitHubUrl = "https://github.com/ggerganov/llama.cpp", DocsUrl = "https://github.com/ggerganov/llama.cpp/blob/master/README.md",
+                    Confidence = ConfidenceLevel.Verified, CreatedAtUtc = DateTime.UtcNow.AddDays(-30)
+                },
+                new Runtime
+                {
+                    Slug = "ollama", Name = "Ollama",
+                    Description = "Simple, fast, cross-platform AI runtime. Manage models with a single command. Great for beginners.",
+                    SupportsWindows = true, SupportsLinux = true, SupportsMacos = true,
+                    SupportsNvidia = true, SupportsAmd = false, SupportsIntel = false, SupportsAppleSilicon = true,
+                    MultiGpu = false, ToolCalling = true, InstallationDifficulty = 1,
+                    GitHubUrl = "https://github.com/ollama/ollama", DocsUrl = "https://ollama.com/docs",
+                    Confidence = ConfidenceLevel.Verified, CreatedAtUtc = DateTime.UtcNow.AddDays(-30)
+                },
+                new Runtime
+                {
+                    Slug = "lm-studio", Name = "LM Studio",
+                    Description = "Desktop app for running local LLMs with a beautiful UI. Built-in model discovery and chat interface.",
+                    SupportsWindows = true, SupportsLinux = true, SupportsMacos = true,
+                    SupportsNvidia = true, SupportsAmd = true, SupportsIntel = true, SupportsAppleSilicon = true,
+                    MultiGpu = false, ToolCalling = true, InstallationDifficulty = 1,
+                    GitHubUrl = "https://github.com/linera-ai/lm-studio", DocsUrl = "https://lmstudio.ai/docs",
+                    Confidence = ConfidenceLevel.Verified, CreatedAtUtc = DateTime.UtcNow.AddDays(-30)
+                },
+                new Runtime
+                {
+                    Slug = "vllm", Name = "vLLM",
+                    Description = "High-throughput inference server for LLMs. PagedAttention, continuous batching, and multi-GPU support.",
+                    SupportsWindows = false, SupportsLinux = true, SupportsMacos = false,
+                    SupportsNvidia = true, SupportsAmd = false, SupportsIntel = false, SupportsAppleSilicon = false,
+                    MultiGpu = true, ToolCalling = true, InstallationDifficulty = 4,
+                    GitHubUrl = "https://github.com/vllm-project/vllm", DocsUrl = "https://docs.vllm.ai",
+                    Confidence = ConfidenceLevel.ProviderReported, CreatedAtUtc = DateTime.UtcNow.AddDays(-30)
+                },
+                new Runtime
+                {
+                    Slug = "mlx", Name = "MLX",
+                    Description = "Apple's machine learning framework for Apple Silicon. Memory-efficient, easy to use, native M-series support.",
+                    SupportsWindows = false, SupportsLinux = false, SupportsMacos = true,
+                    SupportsNvidia = false, SupportsAmd = false, SupportsIntel = false, SupportsAppleSilicon = true,
+                    MultiGpu = false, ToolCalling = true, InstallationDifficulty = 2,
+                    GitHubUrl = "https://github.com/ml-explore/mlx", DocsUrl = "https://ml-explore.github.io/mlx/",
+                    Confidence = ConfidenceLevel.ProviderReported, CreatedAtUtc = DateTime.UtcNow.AddDays(-30)
+                },
+                new Runtime
+                {
+                    Slug = "koboldcpp", Name = "KoboldCpp",
+                    Description = "User-friendly GGML/GGUF inference with a web UI. Great for storytelling and roleplay. Built on llama.cpp.",
+                    SupportsWindows = true, SupportsLinux = true, SupportsMacos = true,
+                    SupportsNvidia = true, SupportsAmd = true, SupportsIntel = true, SupportsAppleSilicon = true,
+                    MultiGpu = false, ToolCalling = false, InstallationDifficulty = 2,
+                    GitHubUrl = "https://github.com/LostRuins/koboldcpp", DocsUrl = "https://koboldcpp.ai",
+                    Confidence = ConfidenceLevel.CommunityReported, CreatedAtUtc = DateTime.UtcNow.AddDays(-30)
+                },
+                new Runtime
+                {
+                    Slug = "text-generation-webui", Name = "text-generation-webui (Oobabooga)",
+                    Description = "Popular web UI for running LLMs locally. Supports many models and extensions. Extensive customization.",
+                    SupportsWindows = true, SupportsLinux = true, SupportsMacos = true,
+                    SupportsNvidia = true, SupportsAmd = true, SupportsIntel = true, SupportsAppleSilicon = false,
+                    MultiGpu = true, ToolCalling = true, InstallationDifficulty = 3,
+                    GitHubUrl = "https://github.com/oobabooga/text-generation-webui", DocsUrl = "https://github.com/oobabooga/text-generation-webui/wiki",
+                    Confidence = ConfidenceLevel.CommunityReported, CreatedAtUtc = DateTime.UtcNow.AddDays(-30)
+                },
+                new Runtime
+                {
+                    Slug = "exllamav2", Name = "ExLlamaV2",
+                    Description = "Fast inference engine optimized for NVIDIA GPUs. Excellent for FP16 and quantized models.",
+                    SupportsWindows = true, SupportsLinux = false, SupportsMacos = false,
+                    SupportsNvidia = true, SupportsAmd = false, SupportsIntel = false, SupportsAppleSilicon = false,
+                    MultiGpu = true, ToolCalling = false, InstallationDifficulty = 3,
+                    GitHubUrl = "https://github.com/tie-tyrant/exlalamav2", DocsUrl = "https://github.com/tie-tyrant/exlalamav2/wiki",
+                    Confidence = ConfidenceLevel.CommunityReported, CreatedAtUtc = DateTime.UtcNow.AddDays(-30)
+                }
+            };
+            _db.Runtimes.AddRange(runtimes);
+            await _db.SaveChangesAsync();
+        }
     }
 }
