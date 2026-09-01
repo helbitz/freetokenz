@@ -1,4 +1,5 @@
 using AiHub.Api.Services;
+using AiHub.Shared;
 using AiHub.Shared.Dtos;
 using Microsoft.AspNetCore.Mvc;
 
@@ -21,7 +22,7 @@ public class NewsController : ControllerBase
         [FromQuery] int pageSize = 20)
     {
         var items = await _news.ListAsync(category, page, pageSize);
-        return Ok(ApiResponse<List<NewsSummaryDto>>.Success(items));
+        return Ok(ApiResponse<List<NewsSummaryDto>>.Ok(items));
     }
 
     [HttpGet("{slug}")]
@@ -29,7 +30,7 @@ public class NewsController : ControllerBase
     public async Task<ActionResult<ApiResponse<NewsDetailDto>>> Detail(string slug)
     {
         var dto = await _news.GetBySlugAsync(slug);
-        if (dto is null) return NotFound(ApiResponse<NewsDetailDto>.Failure("Not found"));
-        return Ok(ApiResponse<NewsDetailDto>.Success(dto));
+        if (dto is null) return NotFound(ApiResponse<NewsDetailDto>.Fail("NOT_FOUND", "Not found", 404));
+        return Ok(ApiResponse<NewsDetailDto>.Ok(dto));
     }
 }

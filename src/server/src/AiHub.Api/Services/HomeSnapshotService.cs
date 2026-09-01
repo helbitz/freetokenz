@@ -156,7 +156,7 @@ public class HomeSnapshotService
             RecentChanges = recentChanges,
             PopularModels = popularModels,
             LocalSpotlight = spotlightDto,
-            LatestNews = await newsService.LatestAsync(3)
+            LatestNews = await _newsService.LatestAsync(3)
         };
     }
 }

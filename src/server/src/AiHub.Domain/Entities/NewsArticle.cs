@@ -31,4 +31,5 @@ public class NewsArticle : BaseEntity
 
     public ICollection<Model> Models { get; set; } = new List<Model>();
     public ICollection<Source> Sources { get; set; } = new List<Source>();
+    public ConfidenceLevel Confidence { get; set; } = ConfidenceLevel.Unknown;
 }

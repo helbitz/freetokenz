@@ -1,6 +1,7 @@
 using AiHub.Domain;
 using AiHub.Domain.Common;
 using AiHub.Domain.Entities;
+using AiHub.Shared.Dtos;
 using Microsoft.EntityFrameworkCore;
 
 namespace AiHub.Api.Services;
@@ -20,7 +21,6 @@ public class NewsService
         if (!string.IsNullOrWhiteSpace(category))
             query = query.Where(n => n.Category == category);
 
-        var total = await query.CountAsync();
         return await query
             .OrderByDescending(n => n.PublishedDate)
             .ThenByDescending(n => n.CreatedAtUtc)
@@ -31,9 +31,10 @@ public class NewsService
                 Id = n.Id, Slug = n.Slug, Title = n.Title, Summary = n.Summary,
                 Category = n.Category, WhyUsersCare = n.WhyUsersCare,
                 WhoIsAffected = n.WhoIsAffected, TechnicalDetails = n.TechnicalDetails,
-                PublishedDate = n.PublishedDate, MetaDescription = n.MetaDescription,
+                PublishedDate = n.PublishedDate,
+                MetaDescription = n.MetaDescription,
                 Confidence = n.Confidence.ToString(),
-                Provenance = new ProvenanceDto { Confidence = n.Confidence.ToString(), LastVerifiedUtc = n.PublishedDate }
+                Provenance = new ProvenanceDto { Confidence = n.Confidence.ToString(), LastVerifiedUtc = n.PublishedDate != null ? n.PublishedDate.Value.ToDateTime(TimeOnly.MinValue) : null }
             })
             .ToListAsync();
     }
@@ -49,7 +50,7 @@ public class NewsService
             WhyUsersCare = n.WhyUsersCare, WhoIsAffected = n.WhoIsAffected,
             TechnicalDetails = n.TechnicalDetails, PublishedDate = n.PublishedDate,
             MetaDescription = n.MetaDescription, Confidence = n.Confidence.ToString(),
-            Provenance = new ProvenanceDto { Confidence = n.Confidence.ToString(), LastVerifiedUtc = n.PublishedDate }
+            Provenance = new ProvenanceDto { Confidence = n.Confidence.ToString(), LastVerifiedUtc = n.PublishedDate != null ? n.PublishedDate.Value.ToDateTime(TimeOnly.MinValue) : null }
         };
     }
 
@@ -62,9 +63,10 @@ public class NewsService
             .Select(n => new NewsSummaryDto
             {
                 Id = n.Id, Slug = n.Slug, Title = n.Title, Summary = n.Summary,
-                Category = n.Category, PublishedDate = n.PublishedDate,
+                Category = n.Category,
+                PublishedDate = n.PublishedDate,
                 Confidence = n.Confidence.ToString(),
-                Provenance = new ProvenanceDto { Confidence = n.Confidence.ToString(), LastVerifiedUtc = n.PublishedDate }
+                Provenance = new ProvenanceDto { Confidence = n.Confidence.ToString(), LastVerifiedUtc = n.PublishedDate != null ? n.PublishedDate.Value.ToDateTime(TimeOnly.MinValue) : null }
             })
             .ToListAsync();
     }

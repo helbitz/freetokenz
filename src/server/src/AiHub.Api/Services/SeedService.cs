@@ -462,6 +462,7 @@ public class SeedService
         }
 
         await SeedNewsAsync();
+        await SeedTutorialsAsync();
     }
 
     private async Task SeedNewsAsync()
@@ -477,7 +478,7 @@ public class SeedService
                 ContentMarkdown = "Meta announced Llama 4, marking a shift to natively multimodal architectures. The model family supports image and text inputs with improved reasoning.",
                 Category = "ModelReleases", WhyUsersCare = "New open-weight models expand free options across the ecosystem.",
                 WhoIsAffected = "All developers and researchers using open-weight LLMs.", TechnicalDetails = "Multimodal transformer, multiple sizes.",
-                PublishedDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-1)), Confidence = ConfidenceLevel.Confirmed,
+                PublishedDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-1)), Confidence = ConfidenceLevel.CommunityReported,
                 CreatedAtUtc = DateTime.UtcNow
             },
             new NewsArticle
@@ -487,7 +488,7 @@ public class SeedService
                 ContentMarkdown = "xAI launched a free tier for Grok-3, allowing users to access the latest model without a paid subscription. Rate-limited but generous.",
                 Category = "ProviderChanges", WhyUsersCare = "More free access to frontier models reduces cost for developers.",
                 WhoIsAffected = "Users previously limited to paid Grok access.", TechnicalDetails = "Rate-limited free endpoint.",
-                PublishedDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-3)), Confidence = ConfidenceLevel.Confirmed,
+                PublishedDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-3)), Confidence = ConfidenceLevel.CommunityReported,
                 CreatedAtUtc = DateTime.UtcNow.AddDays(-3)
             },
             new NewsArticle
@@ -507,7 +508,7 @@ public class SeedService
                 ContentMarkdown = "Apple opened on-device AI APIs, allowing third-party developers to leverage Apple Intelligence models directly in their applications.",
                 Category = "Tools", WhyUsersCare = "On-device AI becomes accessible to more apps without cloud costs.",
                 WhoIsAffected = "iOS/macOS developers targeting Apple Silicon devices.", TechnicalDetails = "New Foundation Models framework.",
-                PublishedDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-14)), Confidence = ConfidenceLevel.Confirmed,
+                PublishedDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-14)), Confidence = ConfidenceLevel.CommunityReported,
                 CreatedAtUtc = DateTime.UtcNow.AddDays(-14)
             },
             new NewsArticle
@@ -517,12 +518,74 @@ public class SeedService
                 ContentMarkdown = "Mistral Small 4 targets efficient multilingual inference with low latency, making it suitable for edge and API deployments.",
                 Category = "ModelReleases", WhyUsersCare = "Smaller efficient models reduce hosting costs for developers.",
                 WhoIsAffected = "Developers needing multilingual, low-latency inference.", TechnicalDetails = "Multilingual, efficient architecture.",
-                PublishedDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-5)), Confidence = ConfidenceLevel.Confirmed,
+                PublishedDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-5)), Confidence = ConfidenceLevel.CommunityReported,
                 CreatedAtUtc = DateTime.UtcNow.AddDays(-5)
             }
         };
 
         _db.NewsArticles.AddRange(news);
+        await _db.SaveChangesAsync();
+    }
+
+    private async Task SeedTutorialsAsync()
+    {
+        if (await _db.Tutorials.AnyAsync()) return;
+
+        var tutorials = new[]
+        {
+            new Tutorial
+            {
+                Slug = "getting-started-llama-cpp", Title = "Getting started with llama.cpp",
+                Summary = "Complete guide to running LLMs locally with llama.cpp — from installation to first inference.",
+                ContentMarkdown = "This tutorial covers installing llama.cpp, downloading models, and running inference on your own hardware.",
+                Difficulty = "Beginner", EstimatedTime = "30 min", RequiredHardware = "GPU with 8GB+ VRAM recommended",
+                OperatingSystem = "Windows, Linux, macOS", SoftwareVersions = "llama.cpp v0.3", ModelsTested = "Llama 3, Mistral",
+                LastTested = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-3)),
+                Confidence = ConfidenceLevel.CommunityReported, CreatedAtUtc = DateTime.UtcNow.AddDays(-3)
+            },
+            new Tutorial
+            {
+                Slug = "ollama-quickstart", Title = "Ollama quickstart — run any model in minutes",
+                Summary = "Set up Ollama locally and start chatting with open-weight models in under five minutes.",
+                ContentMarkdown = "This quickstart walks you through installing Ollama, pulling models, and using the CLI and API.",
+                Difficulty = "Beginner", EstimatedTime = "15 min", RequiredHardware = "8GB RAM minimum",
+                OperatingSystem = "Windows, Linux, macOS", SoftwareVersions = "Ollama 0.5", ModelsTested = "Llama 3, Phi-4",
+                LastTested = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-5)),
+                Confidence = ConfidenceLevel.CommunityReported, CreatedAtUtc = DateTime.UtcNow.AddDays(-5)
+            },
+            new Tutorial
+            {
+                Slug = "quantization-explained", Title = "Quantization explained — GGUF, AWQ, GPTQ",
+                Summary = "Understanding quantization formats, tradeoffs, and how to choose the right one for your hardware.",
+                ContentMarkdown = "This guide explains GGUF, AWQ, and GPTQ quantization formats, their tradeoffs, and how to choose the right format.",
+                Difficulty = "Intermediate", EstimatedTime = "45 min", RequiredHardware = "Varies by format",
+                OperatingSystem = "All", SoftwareVersions = "llama.cpp, transformers", ModelsTested = "All major open models",
+                LastTested = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-10)),
+                Confidence = ConfidenceLevel.CommunityReported, CreatedAtUtc = DateTime.UtcNow.AddDays(-10)
+            },
+            new Tutorial
+            {
+                Slug = "vllm-deployment", Title = "Deploying vLLM for high-throughput serving",
+                Summary = "Production deployment guide for vLLM with continuous batching and tensor parallelism.",
+                ContentMarkdown = "This guide covers deploying vLLM in production with continuous batching, tensor parallelism, and GPU optimization.",
+                Difficulty = "Advanced", EstimatedTime = "60 min", RequiredHardware = "Multi-GPU (A100/H100 recommended)",
+                OperatingSystem = "Linux", SoftwareVersions = "vLLM 0.6", ModelsTested = "Llama 3, Mixtral",
+                LastTested = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-14)),
+                Confidence = ConfidenceLevel.CommunityReported, CreatedAtUtc = DateTime.UtcNow.AddDays(-14)
+            },
+            new Tutorial
+            {
+                Slug = "mlx-setup-mac", Title = "MLX setup — Apple Silicon optimization",
+                Summary = "Get the most out of Apple Silicon with MLX — load, quantize, and run models efficiently.",
+                ContentMarkdown = "This tutorial covers MLX setup on Apple Silicon, model loading, quantization, and performance tips.",
+                Difficulty = "Intermediate", EstimatedTime = "40 min", RequiredHardware = "Apple Silicon (M1+)",
+                OperatingSystem = "macOS", SoftwareVersions = "MLX 0.1", ModelsTested = "Llama 3, Mistral",
+                LastTested = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-7)),
+                Confidence = ConfidenceLevel.CommunityReported, CreatedAtUtc = DateTime.UtcNow.AddDays(-7)
+            }
+        };
+
+        _db.Tutorials.AddRange(tutorials);
         await _db.SaveChangesAsync();
     }
 }
