@@ -9,20 +9,13 @@ namespace AiHub.Domain.Entities;
 public class UserHardwareProfile : BaseEntity
 {
     public Guid UserId { get; set; }
-
-    public required string Name { get; set; } // "My PC"
-
+    public required string Name { get; set; }
     public Guid? PrimaryGpuHardwareId { get; set; }
-
-    public string? GpuText { get; set; } // e.g. "RTX 3090 ×2"
-
+    public string? GpuText { get; set; }
     public double? VramGb { get; set; }
-
     public double? RamGb { get; set; }
-
     public string? CpuText { get; set; }
-
-    public string? OperatingSystem { get; set; } // Windows, Linux, macOS
+    public string? OperatingSystem { get; set; }
 
     public User User { get; set; } = null!;
     public Hardware? PrimaryGpuHardware { get; set; }
