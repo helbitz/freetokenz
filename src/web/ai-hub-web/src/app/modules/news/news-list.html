@@ -1,0 +1,35 @@
+<section class="news-list">
+  <h1>News</h1>
+  <p class="sub">Latest AI news and updates (§26).</p>
+
+  <mat-form-field appearance="outline" class="search-field">
+    <mat-icon matPrefix>filter_list</mat-icon>
+    <input matInput placeholder="Filter category..." [(ngModel)]="query" />
+  </mat-form-field>
+
+  @if (loading()) {
+  <section class="loading"><mat-icon>hourglass_empty</mat-icon><span>Loading news…</span></section>
+} @else if (items.length === 0) {
+  <section class="placeholder-note">
+    <mat-icon>info</mat-icon>
+    <span>No news articles found.</span>
+  </section>
+} @else {
+  <div class="grid">
+    @for (item of items; track item.id) {
+      <a class="card" [routerLink]="['/news', item.slug]">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-subtitle class="category">{{ item.category }}</mat-card-subtitle>
+            <mat-card-title>{{ item.title }}</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            @if (item.summary) { <p>{{ item.summary }}</p> }
+            <span class="date">{{ item.publishedDate | date:'mediumDate' }}</span>
+          </mat-card-content>
+        </mat-card>
+      </a>
+    }
+  </div>
+}
+</section>

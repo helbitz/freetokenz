@@ -1,16 +1,8 @@
 import { Routes } from '@angular/router';
-import { SectionPlaceholder } from '../../shared/components/section-placeholder.component';
+import { NewsList } from './news-list.component';
+import { NewsDetail } from './news-detail.component';
 
 export const NEWS_ROUTES: Routes = [
-  { path: '', component: SectionPlaceholder, data: {
-    title: 'News',
-    subtitle: 'Specialized AI news — model releases, pricing, local AI (§26).',
-    links: [
-      { label: 'Model Releases', route: 'releases' },
-      { label: 'Provider Changes', route: 'provider-changes' },
-      { label: 'Local AI', route: 'local-ai' },
-      { label: 'Tools', route: 'tools' },
-      { label: 'Industry', route: 'industry' }
-    ]
-  } }
+  { path: '', component: NewsList },
+  { path: ':slug', component: NewsDetail }
 ];

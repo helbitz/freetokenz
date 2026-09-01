@@ -83,6 +83,24 @@
     </section>
   }
 
+  @if (d.latestNews.length > 0) {
+    <section class="latest-news">
+      <h2>Latest News</h2>
+      <div class="grid">
+        @for (n of d.latestNews; track n.id) {
+          <a class="card" [routerLink]="['/news', n.slug]">
+            <div class="card-body">
+              <span class="category">{{ n.category }}</span>
+              <span class="title">{{ n.title }}</span>
+              @if (n.summary) { <span class="summary">{{ n.summary }}</span> }
+              <span class="date">{{ n.publishedDate | date:'mediumDate' }}</span>
+            </div>
+          </a>
+        }
+      </div>
+    </section>
+  }
+
   @if (d.popularModels.length > 0) {
     <section class="popular">
       <h2>Popular Models</h2>

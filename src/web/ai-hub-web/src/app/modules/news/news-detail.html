@@ -1,0 +1,20 @@
+<section class="news-detail" *ngIf="item !== null; else loading">
+  <a routerLink="/news" class="back">← Back to News</a>
+  <mat-card>
+    <mat-card-header>
+      <mat-card-subtitle class="category">{{ item.category }}</mat-card-subtitle>
+      <mat-card-title>{{ item.title }}</mat-card-title>
+      <mat-card-subtitle *ngIf="item.publishedDate">{{ item.publishedDate | date:'mediumDate' }}</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (item.summary) { <p class="summary">{{ item.summary }}</p> }
+    </mat-card-content>
+    <mat-card-actions>
+      <a mat-button routerLink="/news">← More News</a>
+    </mat-card-actions>
+  </mat-card>
+</section>
+
+<ng-template #loading>
+  <section class="loading"><mat-icon>hourglass_empty</mat-icon><span>Loading…</span></section>
+</ng-template>

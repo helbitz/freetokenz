@@ -14,6 +14,7 @@ interface Snapshot {
   freeOffersCount: number;
   updatedTodayCount: number;
   pricingChangesThisWeekCount: number;
+  latestNewsCount: number;
 }
 
 interface FreeOfferSummary {
@@ -59,6 +60,16 @@ interface HomeData {
   recentChanges: ChangeEvent[];
   popularModels: ModelSummary[];
   localSpotlight: ModelSummary | null;
+  latestNews: NewsSummaryDto[];
+}
+
+interface NewsSummaryDto {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string | null;
+  category: string | null;
+  publishedDate: string | null;
 }
 
 @Component({

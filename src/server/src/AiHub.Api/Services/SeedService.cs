@@ -460,5 +460,69 @@ public class SeedService
             _db.Runtimes.AddRange(runtimes);
             await _db.SaveChangesAsync();
         }
+
+        await SeedNewsAsync();
+    }
+
+    private async Task SeedNewsAsync()
+    {
+        if (await _db.NewsArticles.AnyAsync()) return;
+
+        var news = new[]
+        {
+            new NewsArticle
+            {
+                Slug = "llama-4-launch", Title = "Meta launches Llama 4 with native multimodal reasoning",
+                Summary = "Meta released Llama 4, its first natively multimodal model family, with significantly improved reasoning and tool-use capabilities.",
+                ContentMarkdown = "Meta announced Llama 4, marking a shift to natively multimodal architectures. The model family supports image and text inputs with improved reasoning.",
+                Category = "ModelReleases", WhyUsersCare = "New open-weight models expand free options across the ecosystem.",
+                WhoIsAffected = "All developers and researchers using open-weight LLMs.", TechnicalDetails = "Multimodal transformer, multiple sizes.",
+                PublishedDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-1)), Confidence = ConfidenceLevel.Confirmed,
+                CreatedAtUtc = DateTime.UtcNow
+            },
+            new NewsArticle
+            {
+                Slug = "grok-3-free-tier", Title = "xAI expands Grok-3 access with new free tier",
+                Summary = "xAI introduced a free tier for Grok-3, making the latest model available without subscription.",
+                ContentMarkdown = "xAI launched a free tier for Grok-3, allowing users to access the latest model without a paid subscription. Rate-limited but generous.",
+                Category = "ProviderChanges", WhyUsersCare = "More free access to frontier models reduces cost for developers.",
+                WhoIsAffected = "Users previously limited to paid Grok access.", TechnicalDetails = "Rate-limited free endpoint.",
+                PublishedDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-3)), Confidence = ConfidenceLevel.Confirmed,
+                CreatedAtUtc = DateTime.UtcNow.AddDays(-3)
+            },
+            new NewsArticle
+            {
+                Slug = "llama-cpp-0-3", Title = "llama.cpp 0.3 brings vLLM-compatible server mode",
+                Summary = "The popular local inference engine added a vLLM-compatible server mode for easier integration.",
+                ContentMarkdown = "llama.cpp 0.3 introduces a vLLM-compatible server mode, allowing local runs to plug into existing vLLM tooling and APIs.",
+                Category = "LocalAi", WhyUsersCare = "Better compatibility means more tools work with local inference.",
+                WhoIsAffected = "Anyone running local LLMs with llama.cpp.", TechnicalDetails = "vLLM-compatible server, new quantization options.",
+                PublishedDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-7)), Confidence = ConfidenceLevel.CommunityReported,
+                CreatedAtUtc = DateTime.UtcNow.AddDays(-7)
+            },
+            new NewsArticle
+            {
+                Slug = "apple-intelligence-api", Title = "Apple opens on-device AI APIs to third-party developers",
+                Summary = "Apple announced new frameworks enabling third-party apps to use on-device Apple Intelligence models.",
+                ContentMarkdown = "Apple opened on-device AI APIs, allowing third-party developers to leverage Apple Intelligence models directly in their applications.",
+                Category = "Tools", WhyUsersCare = "On-device AI becomes accessible to more apps without cloud costs.",
+                WhoIsAffected = "iOS/macOS developers targeting Apple Silicon devices.", TechnicalDetails = "New Foundation Models framework.",
+                PublishedDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-14)), Confidence = ConfidenceLevel.Confirmed,
+                CreatedAtUtc = DateTime.UtcNow.AddDays(-14)
+            },
+            new NewsArticle
+            {
+                Slug = "mistral-small-4", Title = "Mistral AI releases Mistral Small 4 — efficient multilingual model",
+                Summary = "Mistral released Mistral Small 4, a compact multilingual model optimized for low-latency, high-throughput deployments.",
+                ContentMarkdown = "Mistral Small 4 targets efficient multilingual inference with low latency, making it suitable for edge and API deployments.",
+                Category = "ModelReleases", WhyUsersCare = "Smaller efficient models reduce hosting costs for developers.",
+                WhoIsAffected = "Developers needing multilingual, low-latency inference.", TechnicalDetails = "Multilingual, efficient architecture.",
+                PublishedDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-5)), Confidence = ConfidenceLevel.Confirmed,
+                CreatedAtUtc = DateTime.UtcNow.AddDays(-5)
+            }
+        };
+
+        _db.NewsArticles.AddRange(news);
+        await _db.SaveChangesAsync();
     }
 }

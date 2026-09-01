@@ -7,6 +7,7 @@ public class SnapshotDto
     public int FreeOffersCount { get; set; }
     public int UpdatedTodayCount { get; set; }
     public int PricingChangesThisWeekCount { get; set; }
+    public int LatestNewsCount { get; set; }
 }
 
 /// <summary>Aggregates all homepage data (snapshot + featured + recent + popular + spotlight) into one API call.</summary>
@@ -17,4 +18,5 @@ public class HomeDto
     public List<ChangeEventDto> RecentChanges { get; set; } = new();
     public List<ModelSummaryDto> PopularModels { get; set; } = new();
     public ModelSummaryDto? LocalSpotlight { get; set; }
+    public List<NewsSummaryDto> LatestNews { get; set; } = new();
 }

@@ -6,10 +6,20 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AiHub.Api.Services;
 
+/// <summary>
+/// Home snapshot aggregation — combines snapshot counts, featured offers,
+/// recent changes, popular models, local spotlight, and latest news.
+/// </summary>
 public class HomeSnapshotService
 {
     private readonly ApplicationDbContext _db;
-    public HomeSnapshotService(ApplicationDbContext db) => _db = db;
+    private readonly NewsService _newsService;
+
+    public HomeSnapshotService(ApplicationDbContext db, NewsService newsService)
+    {
+        _db = db;
+        _newsService = newsService;
+    }
 
     /// <summary>Aggregates homepage data: live snapshot counts, featured free offers,
     /// recent changes, popular models, and a single local-AI spotlight model.</summary>
@@ -145,7 +155,8 @@ public class HomeSnapshotService
             FeaturedFreeOffers = featured,
             RecentChanges = recentChanges,
             PopularModels = popularModels,
-            LocalSpotlight = spotlightDto
+            LocalSpotlight = spotlightDto,
+            LatestNews = await newsService.LatestAsync(3)
         };
     }
 }
