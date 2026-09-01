@@ -1,0 +1,20 @@
+.news { padding: 1rem; max-width: 960px; margin: 0 auto; }
+.news h1 { font-size: 2rem; margin-bottom: 0.25rem; }
+.news .sub { color: var(--muted-foreground); margin-bottom: 1rem; }
+.news .search-field { width: 100%; max-width: 400px; margin-bottom: 1rem; }
+.news .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+.news .card { text-decoration: none; color: inherit; display: block; }
+.news .category { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.news .summary { font-size: 0.9rem; color: var(--muted-foreground); }
+.news .date { font-size: 0.8rem; color: var(--muted-foreground); }
+.news .loading, .news .placeholder-note { text-align: center; padding: 2rem; color: var(--muted-foreground); }
+.news .loading mat-icon { display: block; font-size: 2rem; margin-bottom: 0.5rem; }
+.news-list { padding: 1rem; max-width: 960px; margin: 0 auto; }
+.news-list h1 { font-size: 2rem; margin-bottom: 0.25rem; }
+.news-list .sub { color: var(--muted-foreground); margin-bottom: 1rem; }
+.news-list .search-field { width: 100%; max-width: 400px; margin-bottom: 1rem; }
+.news-detail { padding: 1rem; max-width: 720px; margin: 0 auto; }
+.news-detail .back { display: inline-block; margin-bottom: 1rem; }
+.news-detail .summary { font-size: 0.9rem; color: var(--muted-foreground); }
+.news-detail .loading, .news-detail .placeholder-note { text-align: center; padding: 2rem; color: var(--muted-foreground); }
+.news-detail .loading mat-icon { display: block; font-size: 2rem; margin-bottom: 0.5rem; }
