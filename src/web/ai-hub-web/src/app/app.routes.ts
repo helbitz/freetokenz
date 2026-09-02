@@ -19,5 +19,6 @@ export const routes: Routes = [
       { path: 'alerts', loadChildren: () => import('./modules/alerts/alerts.routes').then(m => m.ALERTS_ROUTES) }
     ]
   },
+  { path: 'docs', loadChildren: () => import('./modules/docs/docs.routes').then(m => m.DOCS_ROUTES) },
   { path: '**', redirectTo: '' }
 ];

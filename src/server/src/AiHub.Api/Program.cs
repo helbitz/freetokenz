@@ -47,6 +47,13 @@ builder.Services.AddScoped<IngestionService>();
 builder.Services.AddScoped<DetectionService>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<RecommendationService>();
+
+// ---- Phase 7: Public API + Auth/RateLimit ----
+builder.Services.AddSingleton<IApiKeyStore, InMemoryApiKeyStore>();
+builder.Services.AddSingleton<RateLimiterService>();
+builder.Services.AddScoped<PublicApiEnforcer>();
+builder.Services.AddScoped<ApiKeyAuthService>();
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddControllers();
 
 // ---- OpenAPI / NSwag (Phase 0.8: TS client generation source) ----
