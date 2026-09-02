@@ -46,6 +46,7 @@ builder.Services.AddScoped<CommunityService>();
 builder.Services.AddScoped<IngestionService>();
 builder.Services.AddScoped<DetectionService>();
 builder.Services.AddScoped<NotificationService>();
+builder.Services.AddScoped<RecommendationService>();
 builder.Services.AddControllers();
 
 // ---- OpenAPI / NSwag (Phase 0.8: TS client generation source) ----
