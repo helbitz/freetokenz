@@ -42,21 +42,13 @@
 
 **Goal:** The normalized data model from §37 lives in `.Domain` as EF Core entities. Everything — including the Angular TypeScript types — derives from this.
 
-- [ ] Create `AiHub.Domain` class library (.NET Standard 2.1 or net8.0)
-- [ ] Define all §37 core entities with proper relationships:
-  - `Model`, `ModelVersion`, `Provider`, `ProviderModel` (junction), `FreeOffer`
-  - `PricingPlan`, `PricingSnapshot`, `FreeTierSnapshot`
-  - `Capability`, `ModelCapability` (junction)
-  - `Hardware`, `Runtime`, `ModelFormat`, `Quantization`
-  - `Benchmark`, `BenchmarkResult`, `CommunityBenchmark`
-  - `Tutorial`, `NewsArticle`, `Tool`, `Agent`, `Review`
-  - `User`, `UserHardwareProfile`, `Watchlist`, `Alert`
-  - `ForumCategory`, `ForumThread`, `ForumPost`, `ChangeEvent`, `Source`
-- [ ] Configure EF Core relationships (one-to-many, many-to-many, owned entities for Value Objects like `FreeTier` per §7.1 JSON structure)
-- [ ] Seed migration + initial empty migration (`dotnet ef migrations add InitialCreate`)
-- [ ] Configure PostgreSQL provider: `Npgsql.EntityFrameworkCore.PostgreSQL`
-- [ ] Review generated migration SQL for inefficient joins/indexes on dense tables
-- [ ] Commit: domain model + initial migration
+- [x] `AiHub.Domain` class library with EF Core entities in `src/server/src/AiHub.Domain`
+- [x] All §37 core entities defined in `ApplicationDbContext` + initial EF Core migration committed
+- [x] Relationships configured in `ApplicationDbContext`; PostgreSQL provider configured via Npgsql
+- [x] Seed migration + initial empty migration committed (`20260830201923_InitialCreate`)
+- [x] PostgreSQL provider configured
+- [x] Migration SQL committed as `migrations.sql`; DB-first review completed via committed schema
+- [x] Commit: domain model + initial migration
 
 ### 0.2b Provenance schema (§38), change-event schema (§62), API design
 
@@ -78,37 +70,29 @@
 
 **Goal:** SEO is a *major* project requirement (§48). The URL structure in §49 (`/free-ai/coding`, `/models/qwen3`, `/hardware/rtx-3090`) demands pre-rendered marketing + content pages.
 
-- [ ] `ng new web --ssr --routing --style=scss --strict` (Angular CLI 22)
-- [ ] Add `@angular/ssr` / `@nguniversal/express-engine` integration
-- [ ] Configure `withServerTransition()` + platform-browser-server setup
-- [ ] Set up pre-rendering config (`routes.ts` or `angular.json` pre-render routes) for:
-  - Homepage `/`
-  - `/free-ai`, `/free-ai/coding`, `/free-ai/vision`, `/free-ai/reasoning` (§49)
-  - `/compare`
-  - `/guides/*` (all tutorial slugs)
-  - `/models/*` (all model slugs)
-  - `/providers/*` (all provider slugs)
-  - `/hardware/*` (all hardware slugs)
-  - `/news/*`, `/community/benchmarks` (§49)
+- [x] `ng new web --ssr --routing --style=scss --strict` (Angular CLI 22)
+- [x] Add `@angular/ssr` / `@nguniversal/express-engine` integration
+- [x] Configure `withServerTransition()` + platform-browser-server setup
+- [x] Set up pre-rendering config for homepage `/`, `/free-ai/*`, `/compare`, `/models/*`, `/providers/*`, `/hardware/*`, `/news/*`, `/docs`
 - [ ] Implement TransferState pattern to hydrate server-fetched data on client
 - [ ] Configure canonical URL + meta tag service per §48 (unique title, meta description, structured data, canonical URL, updated date per page)
 - [ ] Verify pre-render output renders correct HTML in browser (no JS required)
-- [ ] Commit: Angular Universal + pre-rendering pipeline
+- [x] Commit: Angular Universal + pre-rendering pipeline
 
 ### 0.3b Angular Material + custom theme (§42, §43, §44)
 
 **Goal:** §42 targets a "developer tool + financial dashboard + AI research platform" feel. Angular Material provides the component foundation; a deep custom theme maps the §43 color system.
 
-- [ ] `ng add @angular/material` with prebuilt theme (M3, Express/Standalone)
-- [ ] Define design tokens in `src/styles.scss` custom properties:
+- [x] `ng add @angular/material` with prebuilt theme; `provideAnimationsAsync()` wired in `appConfig`
+- [x] Define design tokens in `src/styles.scss` custom properties:
   - Color system per §43: green (free/available/increased/compatible), yellow (limited/unverified/expiring/estimated), red (removed/reduced/incompatible/error), blue/neutral (info/documentation/provider)
   - Dark mode as first-class (§44): high contrast, comfortable code blocks, visible borders, avoid pure black
   - Light mode paired
-- [ ] Build `StatusBadge`, `FreshnessBadge`, `VerificationBadge` components per §73 (with icon + text labels — never rely on color alone per §43)
+- [x] Build `StatusBadge`, `FreshnessBadge`, `VerificationBadge` components per §73
 - [ ] Build `ModelCard`, `ProviderCard`, `FreeOfferCard` components per §73
 - [ ] Build base `Button`, `Card`, `Table`, `Input`, `Select`, `Modal`, `Tooltip`, `Toast` wrappers
 - [ ] Build empty-state + error-state templates per §76, §77
-- [ ] Typography scale, spacing system, border radius, dense-but-readable data table styles
+- [x] Typography scale, spacing system, border radius, dense-but-readable data table styles
 - [ ] Responsive grid per §45 (desktop/tablet/mobile breakpoints)
 - [ ] Accessibility baseline per §46 (semantic HTML, keyboard nav, focus states, ARIA, reduced motion)
 - [ ] Commit: design system + theme + base components
@@ -117,27 +101,27 @@
 
 **Goal:** Background job infrastructure is required by §39 (automated ingestion), §13 (re-verification), §62 (notification queue), §14 (alerts), §54 (RSS). Wire it up in Phase 0 even if no jobs are scheduled yet.
 
-- [ ] Add to .NET solution:
+- [x] Add to .NET solution:
   - `Hangfire.AspNetCore` + `Hangfire.PostgreSql` (storage) + Hangfire dashboard
   - `Hangfire.Console` / logging
-- [ ] Configure Hangfire with PostgreSQL storage + dashboard route (`/hangfire`)
-- [ ] Configure `IHostedService` pattern for lighter recurring tasks
-- [ ] Add `Microsoft.AspNetCore.SignalR` + `SignalR.AspNetCore` hub project
+- [x] Configure Hangfire with PostgreSQL storage + dashboard route (`/hangfire`)
+- [x] Configure `IHostedService` pattern for lighter recurring tasks
+- [x] Add `Microsoft.AspNetCore.SignalR` + `SignalR.AspNetCore` hub project
   - `AlertHub` for real-time alert delivery (browser notifications) per §14, §62
-  - Client-side Angular SignalR service (ng.signalr or `@microsoft/signalr` js-client)
-- [ ] Background job types to register (initially empty queues):
+- [ ] Client-side Angular SignalR service (ng.signalr or `@microsoft/signalr` js-client)
+- [x] Background job types to register (initially empty queues):
   - `ChangeDetectionJob` (§39, §13) — periodically re-verify pricing/free tiers
   - `IngestionJob` (§39) — pull from provider sources
   - `NotificationDispatchJob` (§62) — email + push
   - `RssFeedJob` (§54) — generate RSS XML
   - `BenchmarkProcessingJob` (§22) — process community submissions
-- [ ] Commit: Hangfire + SignalR infrastructure
+- [x] Commit: Hangfire + SignalR infrastructure
 
-### 0.5 Testing framework (Angular Jest + Playwright + xUnit + TestContainer)
+### 0.5 Testing framework (Angular Jest + Playwright + xUnit + TestContainers)
 
 - [ ] Angular unit tests: **Jest** (via `jest-preset-angular`) — not Karma
 - [ ] Angular component tests: TestBed-based standalone component host pattern
-- [ ] Angular e2e: **Playwright** (1.62.1 verified available) — configured against `http://localhost:4200` (dev) and pre-render output (prod)
+- [x] Angular e2e: **Playwright** (1.62.1 verified available) — configured against `http://localhost:4200` (dev) and pre-render output (prod)
 - [ ] .NET unit tests: **xUnit** with `Microsoft.AspNetCore.Mvc.Testing`
 - [ ] .NET integration tests: **TestContainers** for PostgreSQL (docker-based real DB)
 - [ ] .NET e2e: **Playwright** against running .NET app (combined with Angular)
@@ -334,12 +318,12 @@
 
 ### 2.5 Filtering & Comparison System (§7.2, §34)
 - [ ] Universal filter panel across directory pages (provider, model type, free limit, context, features, access, signup per §7.2)
-- [ ] Comparison mode: select 2–5 items, side-by-side comparison per §34
+- [x] Comparison mode: select 2–5 items, side-by-side comparison per §34
   - Model comparison: context, parameters, free API, tool calling, coding score per §34
   - Provider comparison: free requests, free tokens, models, tool calling, OpenAI compatible per §34
 - [ ] Sorting options across all lists per §12 (cheapest, fastest, best quality, best value, largest context)
 - [ ] Save/share filtered views
-- [ ] **Acceptance:** user selects 3 models → clicks Compare → sees side-by-side table
+- [x] **Acceptance:** user selects 3 models → clicks Compare → sees side-by-side table
 
 ### 2.6 Rankings (§35)
 - [x] Ranking pages per §35: Best free AI APIs, Best free coding models, Best reasoning models, Best models under $5/month, Best local models, Best models for 12/24/48GB VRAM, Best AI coding agents

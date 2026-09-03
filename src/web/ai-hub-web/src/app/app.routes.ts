@@ -16,7 +16,8 @@ export const routes: Routes = [
       { path: 'learn', loadChildren: () => import('./modules/learn/learn.routes').then(m => m.LEARN_ROUTES) },
       { path: 'news', loadChildren: () => import('./modules/news/news.routes').then(m => m.NEWS_ROUTES) },
       { path: 'community', loadChildren: () => import('./modules/community/community.routes').then(m => m.COMMUNITY_ROUTES) },
-      { path: 'alerts', loadChildren: () => import('./modules/alerts/alerts.routes').then(m => m.ALERTS_ROUTES) }
+      { path: 'alerts', loadChildren: () => import('./modules/alerts/alerts.routes').then(m => m.ALERTS_ROUTES) },
+      { path: 'trust', loadComponent: () => import('./modules/trust/trust.component').then(m => m.TrustComponent) }
     ]
   },
   { path: 'docs', loadChildren: () => import('./modules/docs/docs.routes').then(m => m.DOCS_ROUTES) },

@@ -1,9 +1,13 @@
+using AiHub.Api.Middleware;
 using AiHub.Api.Services;
 using AiHub.Domain;
 using AiHub.Jobs.Hangfire;
 using Hangfire;
 using Hangfire.PostgreSql;
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +18,17 @@ var connectionString = builder.Configuration.GetConnectionString("PostgreSQL")
 // ---- EF Core (single source of truth: AiHub.Domain) ----
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(connectionString));
+
+// ---- Redis cache (IDEA §47) ----
+var redisConn = builder.Configuration.GetConnectionString("Redis")
+    ?? "localhost:6379";
+builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
+    ConnectionMultiplexer.Connect(redisConn));
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = redisConn;
+    options.InstanceName = "aihub:";
+});
 
 // ---- Hangfire (background jobs: change detection, ingestion, notifications, RSS) ----
 var hangfireConn = builder.Configuration["Hangfire:ConnectionString"]
@@ -27,6 +42,12 @@ builder.Services.AddTransient<IJobRegistrar, JobRegistrar>();
 
 // ---- SignalR (real-time alert delivery, §14/§62) ----
 builder.Services.AddSignalR();
+
+// ---- Security services (IDEA §63) ----
+builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
+builder.Services.AddSingleton<ICacheService, CacheService>();
+builder.Services.AddSingleton<IValidationService, ValidationService>();
+builder.Services.AddAntiforgery(options => options.HeaderName = "X-XSRF-TOKEN");
 
 // ---- MVC / Controllers ----
 builder.Services.AddScoped<ProviderService>();
@@ -56,7 +77,17 @@ builder.Services.AddScoped<ApiKeyAuthService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddControllers();
 
-// ---- OpenAPI / NSwag (Phase 0.8: TS client generation source) ----
+// ---- Response compression (IDEA §47) ----
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.Providers.Add<BrotliCompressionProvider>();
+    options.Providers.Add<GzipCompressionProvider>();
+});
+builder.Services.Configure<Microsoft.AspNetCore.ResponseCompression.BrotliCompressionProviderOptions>(options => options.Level = System.IO.Compression.CompressionLevel.Fastest);
+builder.Services.Configure<Microsoft.AspNetCore.ResponseCompression.GzipCompressionProviderOptions>(options => options.Level = System.IO.Compression.CompressionLevel.Fastest);
+
+// ---- OpenAPI / NSwag ----
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddOpenApi();
 
@@ -71,7 +102,7 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// ---- Seed data (idempotent, runs once in Development) ----
+// ---- Seed data ----
 if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
@@ -80,14 +111,19 @@ if (app.Environment.IsDevelopment())
 
 // ---- Pipeline ----
 app.UseCors("AngularDev");
+app.UseResponseCompression();
+app.UseMiddleware<SecurityHeadersMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    // NSwag Swagger UI (serves the spec consumed by the TS generator)
     app.UseOpenApi();
     app.UseSwaggerUi();
 }
+
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+app.UseRouting();
 
 // Hangfire dashboard
 app.MapHangfireDashboard("/hangfire").AllowAnonymous();
@@ -97,7 +133,7 @@ app.MapHub<AlertHub>(builder.Configuration["SignalR:HubPath"] ?? "/hubs/alerts")
 
 app.MapControllers();
 
-// Register background jobs (initially empty queues, §39/§13/§14/§54)
+// Register background jobs
 using (var scope = app.Services.CreateScope())
 {
     var registrar = scope.ServiceProvider.GetRequiredService<IJobRegistrar>();

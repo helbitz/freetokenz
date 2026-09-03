@@ -78,3 +78,57 @@ html, body {
 * {
   box-sizing: border-box;
 }
+
+/* ---- Phase 8: responsive grid per §45 ---- */
+.page-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  padding: 16px 0;
+}
+
+/* ---- Phase 8: accessibility baseline per §46 ---- */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  padding: 8px;
+  background: var(--ai-accent, #4f8cff);
+  color: #fff;
+  z-index: 100;
+}
+.skip-link:focus {
+  top: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ai-accent, #4f8cff);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Phase 8: sponsored/affiliate labels (§50, §79) ---- */
+.sponsored-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--ai-limited-bg, rgba(224,163,47,0.16));
+  color: var(--ai-limited, #e0a32f);
+  border: 1px solid var(--ai-limited, #e0a32f);
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+.affiliate-note {
+  font-size: 0.8rem;
+  color: var(--ai-text-muted, #9aa3b2);
+}

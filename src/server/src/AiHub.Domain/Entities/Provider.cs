@@ -31,6 +31,8 @@ public class Provider : BaseEntity
     public int? ReliabilityScore { get; set; }
 
     public DateTime? LastVerifiedUtc { get; set; }
+    public bool IsSponsored { get; set; }
+    public string? AffiliateUrl { get; set; }
 
     public ConfidenceLevel Confidence { get; set; } = ConfidenceLevel.Unknown;
 

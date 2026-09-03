@@ -35,6 +35,8 @@ public class FreeOffer : BaseEntity
     public bool RequiresPaymentMethod { get; set; }
 
     public bool RateLimited { get; set; }
+    public bool IsSponsored { get; set; }
+    public string? AffiliateUrl { get; set; }
 
     /// <summary>Free/restrictions text, e.g. commercial use restrictions.</summary>
     public string? Restrictions { get; set; }

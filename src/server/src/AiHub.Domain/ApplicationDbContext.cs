@@ -62,6 +62,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<CandidateChange> CandidateChanges => Set<CandidateChange>();
     public DbSet<FreshnessSummary> FreshnessSummaries => Set<FreshnessSummary>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<Report> Reports => Set<Report>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
