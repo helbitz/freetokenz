@@ -7,6 +7,7 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { routes } from './app.routes';
 import { apiBaseInterceptor } from './core/api-base.interceptor';
 import { apiErrorInterceptor } from './core/api-error.interceptor';
+import { PageTitleService } from './core/page-title.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -15,5 +16,6 @@ export const appConfig: ApplicationConfig = {
     provideClientHydration(withEventReplay()),
     provideAnimationsAsync(),
     provideHttpClient(withFetch(), withInterceptors([apiBaseInterceptor, apiErrorInterceptor])),
+    PageTitleService,
   ]
 };
