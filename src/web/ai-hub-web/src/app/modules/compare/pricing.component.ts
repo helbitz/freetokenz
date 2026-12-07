@@ -1,9 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+
 import { HttpClient } from '@angular/common/http';
+import { ApiResponse } from '../../shared/models/api-response';
 import { StatusBadge } from '../../shared/components/status-badge.component';
 import { FreshnessBadge } from '../../shared/components/freshness-badge.component';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 
 interface PricingRow {
   id: string;
@@ -30,7 +33,7 @@ interface WorkloadEstimateRow {
 @Component({
   selector: 'ai-pricing',
   standalone: true,
-  imports: [CommonModule, RouterLink, StatusBadge, FreshnessBadge],
+  imports: [CommonModule, MatFormFieldModule, MatInputModule],
   template: `
     <h2>Pricing Comparison</h2>
     <p class="subtitle">Compare input/output costs across providers (§12).</p>
@@ -91,15 +94,18 @@ export class PricingComponent {
   load() {
     this.loading.set(true);
     const q = this.query();
-    const params = q ? `?query=${encodeURIComponent(q)}` : '';
-    this.http.get<{ items: PricingRow[] }>(`/api/pricing${params}`).subscribe({
-      next: res => { this.items.set(res.items ?? []); this.loading.set(false); },
+    // PricingController.Compare binds provider/model/minContext (exact slugs);
+    // returns ApiResponse<PagedResult<T>> — the list lives at data.items.
+    const params = q ? `?model=${encodeURIComponent(q)}` : '';
+    this.http.get<ApiResponse<{ items: PricingRow[] }>>(`/api/pricing${params}`).subscribe({
+      next: res => { this.items.set(res.data?.items ?? []); this.loading.set(false); },
       error: err => { this.error.set(err.message ?? 'Failed to load'); this.loading.set(false); }
     });
-    this.http.post<{ items: WorkloadEstimateRow[] }>('/api/pricing/estimate', {
+    // Estimate returns ApiResponse<IReadOnlyList<T>> — data is the array.
+    this.http.post<ApiResponse<WorkloadEstimateRow[]>>('/api/pricing/estimate', {
       monthlyInputTokens: 1_000_000, monthlyOutputTokens: 200_000, requestsPerDay: 100, averageContext: 8192
     }).subscribe({
-      next: res => { this.workload.set(res.items ?? []); },
+      next: res => { this.workload.set(res.data ?? []); },
       error: () => { this.workload.set([]); }
     });
   }

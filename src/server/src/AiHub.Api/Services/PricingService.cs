@@ -17,6 +17,8 @@ public class PricingService
 
     public async Task<PagedResult<PricingComparisonDto>> CompareAsync(string? provider, string? model, long? minContext, int page, int pageSize)
     {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 100);
         var query = _db.PricingPlans.AsNoTracking()
             .Include(p => p.ProviderModel).ThenInclude(pm => pm.Provider)
             .Include(p => p.ProviderModel).ThenInclude(pm => pm.Model)

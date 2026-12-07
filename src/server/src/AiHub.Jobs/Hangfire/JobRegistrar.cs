@@ -29,6 +29,8 @@ public class JobRegistrar : IJobRegistrar
         // RecurringJob.AddOrUpdate<NotificationDispatchJob>("notifications", j => j.RunAsync(), Cron.Minutely);
         // RecurringJob.AddOrUpdate<RssFeedJob>("rss", j => j.RunAsync(), Cron.Hourly);
 
-        // No-op for now: infrastructure is ready, workers arrive in Phase 6.
+        // No-op for now. Note: the §10 provider-verification job registers
+        // itself in Program.cs (its type lives in AiHub.Api, which this
+        // project cannot reference) when Verification:Enabled is set.
     }
 }

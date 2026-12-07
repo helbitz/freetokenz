@@ -1,4 +1,5 @@
-<section class="news-detail" *ngIf="item !== null; else loading">
+<ng-container *ngIf="item() as item">
+<section class="news-detail">
   <a routerLink="/news" class="back">← Back to News</a>
   <mat-card>
     <mat-card-header>
@@ -18,6 +19,7 @@
     </mat-card-actions>
   </mat-card>
 </section>
+</ng-container>
 
 <ng-template #loading>
   <section class="loading">

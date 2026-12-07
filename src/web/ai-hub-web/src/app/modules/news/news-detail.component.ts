@@ -1,6 +1,6 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -26,30 +26,33 @@ import { NewsDetailDto } from '../../shared/models/news-dto';
 })
 export class NewsDetail implements OnInit {
   private readonly api = inject(ApiClient);
+  private readonly route = inject(ActivatedRoute);
   slug = '';
   loading = signal(true);
-  item: NewsDetailDto | null = null;
+  item = signal<NewsDetailDto | null>(null);
 
   ngOnInit() {
-    this.slug = document.location.pathname.split('/').pop() ?? '';
+    // The :slug route param — NOT document.location.pathname, which under SSR
+    // reflects the shell URL, not the matched route (wrong article server-side).
+    this.slug = this.route.snapshot.paramMap.get('slug') ?? '';
     this.load();
   }
 
   load() {
     this.loading.set(true);
     this.api.get<NewsDetailDto>(`/api/news/${this.slug}`).subscribe({
-      next: res => { this.item = res; this.loading.set(false); },
+      next: res => { this.item.set(res ?? null); this.loading.set(false); },
       error: () => this.loading.set(false)
     });
   }
 
   get confidenceLabel(): string {
     const map: Record<string, string> = { high: 'High', medium: 'Medium', low: 'Low', unknown: 'Unknown' };
-    return map[this.item?.confidence?.toLowerCase() ?? 'unknown'] ?? 'Unknown';
+    return map[this.item()?.confidence?.toLowerCase() ?? 'unknown'] ?? 'Unknown';
   }
 
   get confidenceColor(): string {
     const map: Record<string, string> = { high: 'primary', medium: 'warn', low: 'accent', unknown: 'primary' };
-    return map[this.item?.confidence?.toLowerCase() ?? 'unknown'] ?? 'primary';
+    return map[this.item()?.confidence?.toLowerCase() ?? 'unknown'] ?? 'primary';
   }
 }

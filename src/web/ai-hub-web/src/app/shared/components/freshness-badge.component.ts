@@ -25,6 +25,7 @@ import { CommonModule } from '@angular/common';
 export class FreshnessBadge {
   /** ISO date string of last verification. */
   readonly lastVerified = input<string | null | undefined>(undefined);
+  readonly fresh = input<'fresh' | 'cool' | 'new' | 'old' | 'stale'>('cool');
 
   readonly cat = computed<'verified' | 'recent' | 'aging' | 'stale' | 'unknown'>(() => {
     const v = this.lastVerified();

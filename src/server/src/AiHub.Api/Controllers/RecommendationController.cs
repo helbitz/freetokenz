@@ -8,11 +8,11 @@ namespace AiHub.Api.Controllers;
 /// <summary>Recommendation engine / "Find My AI" wizard (IDEA §25).</summary>
 [ApiController]
 [Route("api/recommendations")]
-public class RecommendationsController : ControllerBase
+public class RecommendationController : ControllerBase
 {
     private readonly RecommendationService _svc;
 
-    public RecommendationsController(RecommendationService svc) => _svc = svc;
+    public RecommendationController(RecommendationService svc) => _svc = svc;
 
     [HttpPost]
     [ProducesResponseType(typeof(ApiResponse<List<RecommendationDto>>), 200)]

@@ -18,6 +18,13 @@
 
   <span class="spacer"></span>
 
+  @if (auth.isLoggedIn()) {
+    <span class="session-name">{{ auth.user()?.displayName ?? auth.user()?.email }}</span>
+    <button mat-button (click)="signOut()">Sign out</button>
+  } @else {
+    <a mat-button routerLink="/auth/login">Sign in</a>
+  }
+
   <button mat-icon-button (click)="toggleTheme()" [attr.aria-label]="'Toggle theme'">
     <mat-icon>{{ isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
   </button>

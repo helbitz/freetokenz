@@ -84,3 +84,7 @@ playwright-report/
 
 # Local falco
 .falco
+
+# Local-only Compose overrides
+docker-compose.local.yml
+docker-compose.override.yml

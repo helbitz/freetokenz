@@ -17,7 +17,7 @@ namespace AiHub.Domain.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.3")
+                .HasAnnotation("ProductVersion", "10.0.4")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -218,6 +218,67 @@ namespace AiHub.Domain.Migrations
                     b.HasIndex("ModelId");
 
                     b.ToTable("BenchmarkResults");
+                });
+
+            modelBuilder.Entity("AiHub.Domain.Entities.CandidateChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ApprovedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ApprovedById")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("Confidence")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("DetectedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ProposedChange")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ProposedNewValue")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ProposedOldValue")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SourceUrl")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("TargetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TargetType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DetectedAtUtc");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("CandidateChanges");
                 });
 
             modelBuilder.Entity("AiHub.Domain.Entities.Capability", b =>
@@ -510,6 +571,9 @@ namespace AiHub.Domain.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("AffiliateUrl")
+                        .HasColumnType("text");
+
                     b.Property<int>("Capabilities")
                         .HasColumnType("integer");
 
@@ -531,6 +595,9 @@ namespace AiHub.Domain.Migrations
 
                     b.Property<long?>("InputTokensPerMonth")
                         .HasColumnType("bigint");
+
+                    b.Property<bool>("IsSponsored")
+                        .HasColumnType("boolean");
 
                     b.Property<DateTime?>("LastVerifiedUtc")
                         .HasColumnType("timestamp with time zone");
@@ -946,6 +1013,9 @@ namespace AiHub.Domain.Migrations
                     b.Property<string>("Category")
                         .HasColumnType("text");
 
+                    b.Property<int>("Confidence")
+                        .HasColumnType("integer");
+
                     b.Property<string>("ContentMarkdown")
                         .HasColumnType("text");
 
@@ -991,6 +1061,42 @@ namespace AiHub.Domain.Migrations
                         .IsUnique();
 
                     b.ToTable("NewsArticles");
+                });
+
+            modelBuilder.Entity("AiHub.Domain.Entities.Notification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AlertId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("AiHub.Domain.Entities.PricingPlan", b =>
@@ -1091,6 +1197,9 @@ namespace AiHub.Domain.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("AffiliateUrl")
+                        .HasColumnType("text");
+
                     b.Property<string>("ApiBaseUrl")
                         .HasColumnType("text");
 
@@ -1106,6 +1215,9 @@ namespace AiHub.Domain.Migrations
 
                     b.Property<string>("FreeTierSummary")
                         .HasColumnType("text");
+
+                    b.Property<bool>("IsSponsored")
+                        .HasColumnType("boolean");
 
                     b.Property<DateTime?>("LastVerifiedUtc")
                         .HasColumnType("timestamp with time zone");
@@ -1204,6 +1316,47 @@ namespace AiHub.Domain.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Quantizations");
+                });
+
+            modelBuilder.Entity("AiHub.Domain.Entities.Report", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Details")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("EntityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("ReporterUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ResolutionNote")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Reports");
                 });
 
             modelBuilder.Entity("AiHub.Domain.Entities.Review", b =>
@@ -1562,6 +1715,9 @@ namespace AiHub.Domain.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Email")
+                        .IsUnique();
+
                     b.ToTable("Users");
                 });
 
@@ -1654,6 +1810,48 @@ namespace AiHub.Domain.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Watchlists");
+                });
+
+            modelBuilder.Entity("AiHub.Domain.Entities.WikiEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Category")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Definition")
+                        .HasColumnType("text");
+
+                    b.PrimitiveCollection<string[]>("SeeAlso")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Term")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Category");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.HasIndex("Term");
+
+                    b.ToTable("WikiEntries");
                 });
 
             modelBuilder.Entity("BenchmarkResultSource", b =>
@@ -2016,6 +2214,17 @@ namespace AiHub.Domain.Migrations
                         .IsRequired();
 
                     b.Navigation("Model");
+                });
+
+            modelBuilder.Entity("AiHub.Domain.Entities.Notification", b =>
+                {
+                    b.HasOne("AiHub.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("AiHub.Domain.Entities.PricingPlan", b =>

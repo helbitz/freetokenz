@@ -18,6 +18,7 @@ public class SearchController : ControllerBase
     [ProducesResponseType(typeof(ApiResponse<PagedResult<SearchResultDto>>), 200)]
     public async Task<ActionResult<ApiResponse<PagedResult<SearchResultDto>>>> Search(
         [FromQuery] string? query,
+        [FromQuery] string? naturalLanguage,
         [FromQuery] string? provider,
         [FromQuery] long? minContext,
         [FromQuery] bool? hasApi,
@@ -30,6 +31,7 @@ public class SearchController : ControllerBase
         var filter = new SearchFilter
         {
             Query = query,
+            NaturalLanguage = naturalLanguage,
             Provider = provider,
             MinContext = minContext,
             HasApi = hasApi == true,

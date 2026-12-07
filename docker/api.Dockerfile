@@ -1,20 +1,24 @@
 # Dockerfile — .NET 10 Web API (Kestrel)
 # Build stage + runtime stage.
+#
+# Build context is the REPO ROOT (see docker-compose.yml). The projects live
+# under src/server/src/<Project>/ — the paths below mirror that layout so the
+# restored project references resolve identically after COPY.
 
 # ---------- Build ----------
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 # Restore NuGet packages first (layer caching)
-COPY src/server/AiHub.Api/*.csproj src/server/AiHub.Api/
-COPY src/server/AiHub.Domain/*.csproj src/server/AiHub.Domain/
-COPY src/server/AiHub.Shared/*.csproj src/server/AiHub.Shared/
-COPY src/server/AiHub.Jobs/*.csproj src/server/AiHub.Jobs/
-RUN dotnet restore src/server/AiHub.Api/AiHub.Api.csproj
+COPY src/server/src/AiHub.Api/*.csproj src/server/src/AiHub.Api/
+COPY src/server/src/AiHub.Domain/*.csproj src/server/src/AiHub.Domain/
+COPY src/server/src/AiHub.Shared/*.csproj src/server/src/AiHub.Shared/
+COPY src/server/src/AiHub.Jobs/*.csproj src/server/src/AiHub.Jobs/
+RUN dotnet restore src/server/src/AiHub.Api/AiHub.Api.csproj
 
 # Copy all source and build
-COPY src/server/ .
-RUN dotnet publish src/server/AiHub.Api/AiHub.Api.csproj \
+COPY src/server/ src/server/
+RUN dotnet publish src/server/src/AiHub.Api/AiHub.Api.csproj \
     -c Release -o /app/publish --no-restore
 
 # ---------- Runtime ----------

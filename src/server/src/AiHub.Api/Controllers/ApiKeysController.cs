@@ -1,28 +1,40 @@
+using AiHub.Api;
 using AiHub.Api.Services;
 using AiHub.Shared;
 using AiHub.Shared.Dtos;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Primitives;
 
 namespace AiHub.Api.Controllers;
 
-/// <summary>API key management for public API consumers (IDEA §51).</summary>
+/// <summary>
+/// API key management for public API consumers (IDEA §51). Requires a signed-in
+/// account; keys are owned by the creator, and only the owner (or an admin)
+/// can read or revoke them. The store is still in-memory — ownership and the
+/// owner link are the groundwork for persisting keys.
+/// </summary>
 [ApiController]
 [Route("api/keys")]
 [Tags("Public API")]
+[Authorize]
 public class ApiKeysController : ControllerBase
 {
     private readonly IApiKeyStore _store;
 
     public ApiKeysController(IApiKeyStore store) => _store = store;
 
-    /// <summary>Create a new API key.</summary>
+    /// <summary>Create a new API key (owned by the signed-in account).</summary>
     [HttpPost]
     [ProducesResponseType(typeof(ApiResponse<ApiKeyRecord>), 201)]
     public ActionResult<ApiResponse<ApiKeyRecord>> Create([FromBody] CreateApiKeyRequest req)
     {
-        if (string.IsNullOrWhiteSpace(req.Name) || string.IsNullOrWhiteSpace(req.Email))
-            return Ok(ApiResponse<ApiKeyRecord>.Fail("INVALID_REQUEST", "Name and email are required", 400));
+        var ownerId = User.UserId();
+        var ownerEmail = User.Email();
+        if (ownerId is null || string.IsNullOrWhiteSpace(ownerEmail))
+            return Unauthorized(ApiResponse<ApiKeyRecord>.Fail("INVALID_SESSION", "A valid session is required", 401));
+
+        if (string.IsNullOrWhiteSpace(req.Name))
+            return BadRequest(ApiResponse<ApiKeyRecord>.Fail("INVALID_REQUEST", "Name is required", 400));
 
         var id = Guid.NewGuid();
         var raw = $"aik_{Guid.NewGuid():N}{Guid.NewGuid():N}";
@@ -34,7 +46,9 @@ public class ApiKeysController : ControllerBase
             Id = id,
             Name = req.Name,
             Prefix = prefix,
-            OwnerEmail = req.Email,
+            // Ownership comes from the session, never from the request body.
+            OwnerEmail = ownerEmail,
+            OwnerUserId = ownerId,
             ExpiresAt = req.ExpiresAt ?? DateTimeOffset.UtcNow.AddYears(1),
             CreatedAt = DateTimeOffset.UtcNow,
             StoredHash = hash
@@ -48,45 +62,54 @@ public class ApiKeysController : ControllerBase
             Name = record.Name,
             Prefix = record.Prefix,
             OwnerEmail = record.OwnerEmail,
+            OwnerUserId = record.OwnerUserId,
             ExpiresAt = record.ExpiresAt,
-            CreatedAt = record.CreatedAt
+            CreatedAt = record.CreatedAt,
+            // The raw secret is returned exactly once, here. It is never persisted.
+            Secret = raw
         }));
     }
 
-    /// <summary>Get API key metadata (no secret).</summary>
+    /// <summary>Get API key metadata (no secret). Owner or admin only.</summary>
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(ApiResponse<ApiKeyRecord>), 200)]
     [ProducesResponseType(typeof(ApiResponse<ApiKeyRecord>), 404)]
-    public ActionResult<ApiResponse<ApiKeyRecord>> GetById(Guid id)
+    public IActionResult GetById(Guid id)
     {
-        foreach (var record in _store.GetAll())
+        var record = _store.GetAll().FirstOrDefault(r => r.Id == id);
+        if (record is null) return Ok(ApiResponse<ApiKeyRecord>.Fail("NOT_FOUND", "API key not found", 404));
+        if (!CanManage(record)) return Forbid();
+
+        return Ok(ApiResponse<ApiKeyRecord>.Ok(new ApiKeyRecord
         {
-            if (record.Id == id)
-            {
-                var redacted = new ApiKeyRecord
-                {
-                    Id = record.Id,
-                    Name = record.Name,
-                    Prefix = record.Prefix,
-                    OwnerEmail = record.OwnerEmail,
-                    Revoked = record.Revoked,
-                    ExpiresAt = record.ExpiresAt,
-                    CreatedAt = record.CreatedAt,
-                    StoredHash = string.Empty
-                };
-                return Ok(ApiResponse<ApiKeyRecord>.Ok(redacted));
-            }
-        }
-        return Ok(ApiResponse<ApiKeyRecord>.Fail("NOT_FOUND", "API key not found", 404));
+            Id = record.Id,
+            Name = record.Name,
+            Prefix = record.Prefix,
+            OwnerEmail = record.OwnerEmail,
+            OwnerUserId = record.OwnerUserId,
+            Revoked = record.Revoked,
+            ExpiresAt = record.ExpiresAt,
+            CreatedAt = record.CreatedAt,
+            // The hash never leaves the store.
+            StoredHash = string.Empty
+        }));
     }
 
-    /// <summary>Revoke an API key.</summary>
+    /// <summary>Revoke an API key. Owner or admin only.</summary>
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(typeof(ApiResponse<object>), 200)]
     [ProducesResponseType(typeof(ApiResponse<object>), 404)]
-    public ActionResult<ApiResponse<object>> Revoke(Guid id)
+    public IActionResult Revoke(Guid id)
     {
+        var record = _store.GetAll().FirstOrDefault(r => r.Id == id);
+        if (record is null) return Ok(ApiResponse<object>.Fail("NOT_FOUND", "API key not found", 404));
+        if (!CanManage(record)) return Forbid();
+
         if (!_store.Revoke(id)) return Ok(ApiResponse<object>.Fail("NOT_FOUND", "API key not found", 404));
         return Ok(ApiResponse<object>.Ok(null!));
     }
+
+    /// <summary>Legacy keys created before accounts exist (no OwnerUserId) stay admin-managed.</summary>
+    private bool CanManage(ApiKeyRecord record) =>
+        User.IsAdmin() || (record.OwnerUserId is not null && record.OwnerUserId == User.UserId());
 }

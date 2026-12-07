@@ -17,6 +17,8 @@ public class TutorialService
 
     public async Task<List<TutorialSummaryDto>> ListAsync(string? difficulty, int page = 1, int pageSize = 20)
     {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 100);
         var query = _db.Tutorials.AsNoTracking().AsQueryable();
         if (!string.IsNullOrWhiteSpace(difficulty))
             query = query.Where(t => t.Difficulty == difficulty);

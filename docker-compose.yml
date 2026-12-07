@@ -81,13 +81,15 @@ services:
     ports:
       - "4200:4200"
     volumes:
-      - ./src/web:/app
+      - ./src/web/ai-hub-web:/app
       - /app/node_modules
     environment:
       - CHOKIDAR_USEPOLLING=true
       - NODE_ENV=development
+      - API_PROXY_URL=http://api:80
     depends_on:
       - db
+      - api
     networks:
       - aihub-net
     labels:

@@ -60,7 +60,10 @@ public class ApplicationDbContext : DbContext
     public DbSet<Source> Sources => Set<Source>();
     public DbSet<WikiEntry> WikiEntries => Set<WikiEntry>();
     public DbSet<CandidateChange> CandidateChanges => Set<CandidateChange>();
-    public DbSet<FreshnessSummary> FreshnessSummaries => Set<FreshnessSummary>();
+    // NOTE: FreshnessSummary (IDEA §40) is a computed projection returned as
+    // FreshnessSummaryDto by DetectionService — intentionally NOT mapped.
+    // It previously sat here as a keyless phantom DbSet, which EF silently
+    // refuses to migrate and caused schema drift.
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<Report> Reports => Set<Report>();
 
@@ -86,6 +89,9 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<Tool>().HasIndex(t => t.Slug).IsUnique();
         modelBuilder.Entity<Agent>().HasIndex(a => a.Slug).IsUnique();
         modelBuilder.Entity<ForumCategory>().HasIndex(f => f.Slug).IsUnique();
+        modelBuilder.Entity<WikiEntry>().HasIndex(w => w.Slug).IsUnique();
+        // Emails are stored normalized (lower-case); unique registration is enforced in the DB.
+        modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
     }
 
     private static void ConfigureRelationships(ModelBuilder modelBuilder)

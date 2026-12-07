@@ -15,25 +15,40 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # ---- Angular ----
+      # ---- Angular ---- (the app lives in src/web/ai-hub-web)
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: src/web/package-lock.json
+          cache-dependency-path: src/web/ai-hub-web/package-lock.json
 
       - name: Install Angular dependencies
-        working-directory: src/web
+        working-directory: src/web/ai-hub-web
         run: npm ci
 
       - name: Lint Angular
-        working-directory: src/web
-        run: npm run lint --if-present || true
+        working-directory: src/web/ai-hub-web
+        run: npm run lint --if-present
+
+      - name: Unit tests (Angular)
+        working-directory: src/web/ai-hub-web
+        run: npm run test -- --watch=false
 
       - name: Build Angular
-        working-directory: src/web
-        run: npm run build --if-present
+        working-directory: src/web/ai-hub-web
+        run: npm run build
+
+      - name: Build browser extension
+        working-directory: src/web/ai-hub-web
+        run: npm run build:extension
+
+      - name: Upload extension artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-hub-extension
+          path: src/web/ai-hub-web/extensions/ai-hub-extension/dist
+          retention-days: 14
 
       # ---- .NET ----
       - name: Setup .NET
@@ -51,8 +66,11 @@ jobs:
 
       - name: Unit tests (.NET)
         working-directory: src/server
-        run: dotnet test --no-build --verbosity normal || true
+        run: dotnet test --no-build --verbosity normal
 
       # ---- Docker build validation ----
       - name: Validate Docker Compose
         run: docker compose config
+
+      - name: Build Docker images
+        run: docker compose build

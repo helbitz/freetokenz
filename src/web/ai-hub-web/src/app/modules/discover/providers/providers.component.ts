@@ -75,11 +75,14 @@ export class ProvidersComponent {
 
   constructor() { this.load(); }
 
-  load() {
+  private readonly page = signal(1);
+
+  load(page: number = this.page()) {
+    this.page.set(page);
     this.loading.set(true);
     const q = this.query();
     this.http.get<ApiResponse<{ items: ProviderItem[]; total: number; page: number; pageSize: number; totalPages: number }>>(
-      `/api/providers?q=${encodeURIComponent(q)}&page=1&pageSize=20`
+      `/api/providers?q=${encodeURIComponent(q)}&page=${page}&pageSize=20`
     ).subscribe({
       next: (res) => {
         const d = res.data;
@@ -93,5 +96,5 @@ export class ProvidersComponent {
     });
   }
 
-  go(page: number) { this.load(); }
+  go(page: number) { this.load(page); }
 }

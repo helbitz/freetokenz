@@ -17,6 +17,8 @@ public class NewsService
 
     public async Task<List<NewsSummaryDto>> ListAsync(string? category, int page = 1, int pageSize = 20)
     {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 100);
         var query = _db.NewsArticles.AsNoTracking().AsQueryable();
         if (!string.IsNullOrWhiteSpace(category))
             query = query.Where(n => n.Category == category);

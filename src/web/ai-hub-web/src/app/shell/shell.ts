@@ -4,6 +4,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { ThemeService } from '../core/theme.service';
+import { AuthService } from '../core/auth.service';
 
 /** App shell — top navigation reflecting the §5 information architecture. */
 @Component({
@@ -15,7 +16,13 @@ import { ThemeService } from '../core/theme.service';
 })
 export class Shell {
   private readonly theme = inject(ThemeService);
+  readonly auth = inject(AuthService);
   readonly isDark = this.theme.theme;
+
+  constructor() {
+    // Session probe — no-op during SSR/prerender (guarded inside the service).
+    this.auth.ensureLoaded();
+  }
 
   // §5 navigation
   readonly nav = [
@@ -30,4 +37,6 @@ export class Shell {
   ];
 
   toggleTheme() { this.theme.toggle(); }
+
+  signOut() { this.auth.logout(); }
 }

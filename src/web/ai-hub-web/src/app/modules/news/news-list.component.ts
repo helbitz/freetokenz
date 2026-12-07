@@ -31,8 +31,10 @@ export class NewsList implements OnInit {
   load() {
     this.loading.set(true);
     const params = this.query ? `?page=1&pageSize=20&category=${this.query}` : '?page=1&pageSize=20';
-    this.api.get<{ items: NewsSummaryDto[] }>(`/api/news${params}`).subscribe({
-      next: res => { this.items = res?.items ?? []; this.loading.set(false); },
+    // NewsController.List returns ApiResponse<List<NewsSummaryDto>> — a bare
+    // list in `data`, NOT { items }. Use getList which unwraps that shape.
+    this.api.getList<NewsSummaryDto>(`/api/news${params}`).subscribe({
+      next: res => { this.items = res; this.loading.set(false); },
       error: () => this.loading.set(false)
     });
   }

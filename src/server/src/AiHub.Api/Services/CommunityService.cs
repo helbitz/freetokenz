@@ -15,7 +15,7 @@ public class CommunityService
     public CommunityService(ApplicationDbContext db) => _db = db;
 
     // ---- User profile (§31) ----
-    public async Task<UserProfileDto?> GetProfileAsync(Guid userId)
+    public virtual async Task<UserProfileDto?> GetProfileAsync(Guid userId)
     {
         var user = await _db.Users
             .AsNoTracking()
@@ -122,7 +122,7 @@ public class CommunityService
             .ToListAsync();
     }
 
-    public async Task<AlertDto> CreateAlertAsync(AlertDto dto)
+    public virtual async Task<AlertDto> CreateAlertAsync(AlertDto dto)
     {
         var alert = new Alert
         {

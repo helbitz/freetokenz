@@ -5,6 +5,7 @@
 /tmp
 /out-tsc
 /bazel-out
+/extensions/ai-hub-extension/dist
 
 # Node
 /node_modules

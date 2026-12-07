@@ -1,0 +1,176 @@
+<div class="wizard-shell">
+  <header class="sec-head">
+    <h1>Find My AI</h1>
+    <p class="sub">Get personalized recommendations — answer a few questions and we'll match you (§25).</p>
+  </header>
+
+  <!-- Progress bar -->
+  <div class="progress-bar">
+    @for (step of steps; track i; let i = $index) {
+      <div class="progress-step"
+           [class.active]="i === currentStepIndex"
+           [class.complete]="i < currentStepIndex">
+        <span class="step-num">{{ i < currentStepIndex ? '✓' : i + 1 }}</span>
+        <span class="step-label">{{ step.title }}</span>
+      </div>
+    }
+  </div>
+
+  <!-- Current step -->
+  @if (!loading() && results().length === 0) {
+    <mat-card class="step-card">
+      <mat-card-header>
+        <mat-card-title>Step {{ currentStepIndex + 1 }} of {{ totalSteps }}</mat-card-title>
+        <mat-card-subtitle>{{ steps[currentStepIndex].description }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="question">
+          <h3>{{ steps[currentStepIndex].title }}</h3>
+
+          @switch (steps[currentStepIndex].key) {
+            @case ('whatToDo') {
+              <mat-radio-group formControlName="whatToDo" class="options-grid">
+                @for (opt of whatToDoOptions; track opt) {
+                  <mat-radio-button [value]="opt.toLowerCase()">{{ opt }}</mat-radio-button>
+                }
+              </mat-radio-group>
+            }
+
+            @case ('cloudOrLocal') {
+              <mat-radio-group formControlName="cloudOrLocal" class="options-grid">
+                @for (opt of cloudOptions; track opt) {
+                  <mat-radio-button [value]="opt.toLowerCase()">{{ opt }}</mat-radio-button>
+                }
+              </mat-radio-group>
+            }
+
+            @case ('freeOnly') {
+              <mat-radio-group formControlName="freeOnly" class="options-grid">
+                <mat-radio-button [value]="true">Yes — free tier only</mat-radio-button>
+                <mat-radio-button [value]="false">No — any model</mat-radio-button>
+              </mat-radio-group>
+            }
+
+            @case ('hardware') {
+              <mat-select formControlName="hardware" placeholder="Select your hardware" class="full-width">
+                @for (opt of hardwareOptions; track opt) {
+                  <mat-option [value]="opt">{{ opt }}</mat-option>
+                }
+              </mat-select>
+            }
+
+            @case ('contextWindow') {
+              <mat-radio-group formControlName="contextWindow" class="options-grid">
+                @for (opt of contextOptions; track opt) {
+                  <mat-radio-button [value]="opt">{{ opt }}</mat-radio-button>
+                }
+              </mat-radio-group>
+            }
+
+            @case ('toolCalling') {
+              <mat-radio-group formControlName="toolCalling" class="options-grid">
+                @for (opt of toolCallingOptions; track opt) {
+                  <mat-radio-button [value]="opt.toLowerCase()">{{ opt }}</mat-radio-button>
+                }
+              </mat-radio-group>
+            }
+
+            @case ('reasoning') {
+              <mat-radio-group formControlName="reasoning" class="options-grid">
+                @for (opt of reasoningOptions; track opt) {
+                  <mat-radio-button [value]="opt.toLowerCase()">{{ opt }}</mat-radio-button>
+                }
+              </mat-radio-group>
+            }
+
+            @case ('privacy') {
+              <mat-radio-group formControlName="privacy" class="options-grid">
+                @for (opt of privacyOptions; track opt) {
+                  <mat-radio-button [value]="opt.toLowerCase()">{{ opt }}</mat-radio-button>
+                }
+              </mat-radio-group>
+            }
+          }
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions class="step-actions">
+        <button mat-button *ngIf="currentStepIndex > 0" (click)="previousStep()">
+          <mat-icon>arrow_back</mat-icon> Back
+        </button>
+        <button mat-raised-button color="primary" (click)="nextStep()" [disabled]="!isStepValid(currentStepIndex)">
+          {{ isLastStep ? 'Get Recommendations' : 'Next' }}
+          @if (!isLastStep) {
+            <mat-icon>arrow_forward</mat-icon>
+          }
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  }
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p class="muted">Finding your ideal AI model…</p>
+    </div>
+  }
+
+  <!-- Error -->
+  @if (error() && !loading() && results().length === 0) {
+    <mat-card class="error-card">
+      <mat-card-content>
+        <mat-icon color="warn">error_outline</mat-icon>
+        <p>{{ error() }}</p>
+        <button mat-raised-button (click)="submit()">Try Again</button>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <!-- Results -->
+  @if (results().length > 0) {
+    <div class="results-section">
+      <h2>Recommended Models</h2>
+      <p class="sub">Ranked by fit to your preferences (§25)</p>
+
+      <div class="results-grid">
+        @for (model of results(); track model.id) {
+          <mat-card class="result-card">
+            <mat-card-header>
+              <mat-card-title>{{ model.title }}</mat-card-title>
+              <mat-card-subtitle>
+                Score: {{ model.score?.toFixed(1) }} / 100
+                @if (model.recommendationType) {
+                  · {{ model.recommendationType }}
+                }
+              </mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <p class="desc">{{ model.description }}</p>
+              @if (model.contextWindow) {
+                <p class="meta"><mat-icon>speed</mat-icon> {{ (model.contextWindow / 1000000) | number:'1.0-0' }}M tokens</p>
+              }
+              @if (model.parametersB) {
+                <p class="meta"><mat-icon>memory</mat-icon> {{ (model.parametersB / 1000) | number:'1.0-1' }}B params</p>
+              }
+              @if (model.reasoning) {
+                <p class="reasoning">
+                  <mat-icon>lightbulb</mat-icon> {{ model.reasoning }}
+                </p>
+              }
+            </mat-card-content>
+            <mat-card-actions>
+              <a [routerLink]="['/discover/models', model.modelSlug]" mat-button color="primary">View Model</a>
+            </mat-card-actions>
+          </mat-card>
+        } @empty {
+          <mat-card>
+            <mat-card-content>
+              <p class="empty-state">No recommendations found. Try adjusting your filters.</p>
+            </mat-card-content>
+          </mat-card>
+        }
+      </div>
+    </div>
+  }
+</div>

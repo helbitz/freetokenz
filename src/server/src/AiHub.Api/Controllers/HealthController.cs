@@ -14,10 +14,12 @@ namespace AiHub.Api.Controllers;
 public class HealthController : ControllerBase
 {
     private readonly ApplicationDbContext _db;
+    private readonly IWebHostEnvironment _env;
 
-    public HealthController(ApplicationDbContext db)
+    public HealthController(ApplicationDbContext db, IWebHostEnvironment env)
     {
         _db = db;
+        _env = env;
     }
 
     [HttpGet]
@@ -26,18 +28,26 @@ public class HealthController : ControllerBase
         try
         {
             var canConnect = await _db.Database.CanConnectAsync();
+            if (!canConnect)
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, ApiResponse<object>.Ok(new
+                {
+                    status = "db-unreachable",
+                    timestamp = DateTime.UtcNow
+                }));
+
             return Ok(ApiResponse<object>.Ok(new
             {
-                status = canConnect ? "healthy" : "db-unreachable",
+                status = "healthy",
                 timestamp = DateTime.UtcNow
             }));
         }
         catch (Exception ex)
         {
-            return Ok(ApiResponse<object>.Ok(new
+            // Never leak raw exception text in a health payload outside Development.
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, ApiResponse<object>.Ok(new
             {
                 status = "db-error",
-                error = ex.Message,
+                error = _env.IsDevelopment() ? ex.Message : "database error",
                 timestamp = DateTime.UtcNow
             }));
         }

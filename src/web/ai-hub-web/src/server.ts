@@ -13,6 +13,63 @@ const app = express();
 const angularApp = new AngularNodeAppEngine();
 
 /**
+ * /api/* relay to the .NET backend.
+ *
+ * Without this, same-origin relative API calls (production environment has
+ * apiBase '') hit the Angular router, which re-renders the app — recursive
+ * SSR render storms and prerender timeouts. If /api/* has no backend to talk
+ * to, upstream failures must resolve fast (502) so pages degrade gracefully.
+ *
+ * Set API_PROXY_URL at deploy time, e.g. http://api:80 (docker network) or
+ * http://localhost:5000. WebSockets (/hubs/*) cannot be relayed here — put
+ * nginx/traefik in front for SignalR, or point environment.apiOrigin at the
+ * API origin and allow its origin in the backend CORS policy.
+ */
+const API_PROXY_URL = process.env['API_PROXY_URL'] ?? 'http://localhost:5000';
+const HOP_BY_HOP = new Set([
+  'host', 'connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization',
+  'te', 'trailers', 'transfer-encoding', 'upgrade', 'content-length',
+]);
+
+app.use('/api', async (req, res) => {
+  const target = new URL(req.originalUrl, API_PROXY_URL).href;
+  try {
+    const headers = new Headers();
+    for (const [key, value] of Object.entries(req.headers)) {
+      if (value && !HOP_BY_HOP.has(key.toLowerCase())) {
+        headers.set(key, Array.isArray(value) ? value.join(', ') : value);
+      }
+    }
+    const method = (req.method ?? 'GET').toUpperCase();
+    const upstream = await fetch(target, {
+      method,
+      headers,
+      body: method === 'GET' || method === 'HEAD' ? undefined : req,
+      duplex: 'half',
+    } as RequestInit & { duplex?: string });
+
+    res.status(upstream.status);
+    upstream.headers.forEach((value, key) => {
+      if (!HOP_BY_HOP.has(key.toLowerCase()) && key.toLowerCase() !== 'content-encoding') {
+        res.setHeader(key, value);
+      }
+    });
+    if (upstream.body) {
+      for await (const chunk of upstream.body as any as AsyncIterable<Uint8Array>) {
+        res.write(chunk);
+      }
+    }
+    res.end();
+  } catch {
+    // Upstream unreachable — fail fast, never fall through to the Angular router.
+    if (!res.headersSent) {
+      res.status(502).json({ success: false, errorCode: 'UPSTREAM_UNREACHABLE', message: 'API backend unreachable' });
+    }
+    res.end();
+  }
+});
+
+/**
  * Example Express Rest API endpoints can be defined here.
  * Uncomment and define endpoints as necessary.
  *

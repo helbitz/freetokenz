@@ -26,7 +26,8 @@ public class ApiKeyAuthService
 
     public bool AllowRequest(HttpRequest request)
     {
-        var clientKey = request.Headers["X-Forwarded-For"].FirstOrDefault() ?? "unknown";
+        // Key on the actual TCP peer, never on a client-controllable header.
+        var clientKey = request.HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         return _limiter.TryAcquire(clientKey);
     }
 }

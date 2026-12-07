@@ -4,6 +4,8 @@ namespace AiHub.Domain.Entities;
 
 /// <summary>
 /// Data freshness summary (IDEA §40). Aggregated counts by freshness category.
+/// Projection/compute type only — intentionally NOT an EF-mapped entity
+/// (DetectionService computes it into FreshnessSummaryDto on demand).
 /// </summary>
 public class FreshnessSummary
 {

@@ -4,7 +4,7 @@
   "selectedDocumentGenerator": "swagger",
   "swaggerGenerator": {
     "fromSwagger": {
-      "url": "C:/Users/PC/Desktop/Hermes Studio Testing Ground/freetokenz.dev/src/server/openapi.json",
+      "url": "../../openapi.json",
       "output": null
     }
   },
@@ -26,7 +26,7 @@
       "nullValue": "Undefined",
       "exceptionClass": "ApiException",
       "fileName": "ai-hub-client",
-      "output": "C:/Users/PC/Desktop/Hermes Studio Testing Ground/freetokenz.dev/src/web/ai-hub-web/src/app/generated/ai-hub-client.ts",
+      "output": "../../../../src/web/ai-hub-web/src/app/generated/ai-hub-client.ts",
       "newLineBehavior": "Auto",
       "namespace": "AiHub.Web.Client",
       "typeAccess": "public"

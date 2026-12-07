@@ -27,7 +27,10 @@ public class PublicApiEnforcer
 
     public bool TryAllow(HttpRequest request)
     {
-        var client = request.Headers["X-Forwarded-For"].FirstOrDefault() ?? "unknown";
+        // Key on the actual TCP peer, never on a client-controllable header.
+        // If deployed behind a reverse proxy, configure UseForwardedHeaders with
+        // explicit KnownProxies/KnownNetworks in Program.cs before trusting XFF.
+        var client = request.HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         return _limiter.TryAcquire(client);
     }
 }

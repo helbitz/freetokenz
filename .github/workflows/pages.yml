@@ -1,0 +1,66 @@
+name: Deploy demo to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/web/ai-hub-web/package-lock.json
+
+      - name: Install Angular dependencies
+        working-directory: src/web/ai-hub-web
+        run: npm ci
+
+      - name: Build static demo
+        working-directory: src/web/ai-hub-web
+        run: npm run build -- --configuration demo --base-href /
+
+      # GitHub Pages serves 404.html for deep-link refreshes. It is a copy of the
+      # prerendered shell so Angular can boot and route to the requested page.
+      - name: Prepare Pages artifact
+        working-directory: src/web/ai-hub-web
+        run: |
+          ARTIFACT=dist/ai-hub-web/browser
+          cp "$ARTIFACT/index.html" "$ARTIFACT/404.html"
+          printf '%s\n' "freetokenz.eranhelbitz.com" > "$ARTIFACT/CNAME"
+          touch "$ARTIFACT/.nojekyll"
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: src/web/ai-hub-web/dist/ai-hub-web/browser
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

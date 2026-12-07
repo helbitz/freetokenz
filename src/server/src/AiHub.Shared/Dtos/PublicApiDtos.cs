@@ -1,5 +1,7 @@
 namespace AiHub.Shared.Dtos;
 
+using System.Text.Json.Serialization;
+
 /// <summary>Compact public model summary for /api/public/models.</summary>
 public class PublicModelDto
 {
@@ -75,10 +77,22 @@ public class ApiKeyRecord
     public string Name { get; set; } = string.Empty;
     public string Prefix { get; set; } = string.Empty;
     public string? OwnerEmail { get; set; }
+
+    /// <summary>Owning account id (set from the session at creation) — owner/admin access control.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Guid? OwnerUserId { get; set; }
+
     public bool Revoked { get; set; }
     public DateTimeOffset ExpiresAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public string StoredHash { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Raw key secret — populated ONLY in the POST /api/keys create response,
+    /// exactly once at creation time. Never persisted, never returned again.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Secret { get; set; }
 }
 
 /// <summary>Create API key request body.</summary>

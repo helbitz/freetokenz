@@ -45,7 +45,7 @@ import { RouterLink } from '@angular/router';
   `]
 })
 export class SectionPlaceholder {
-  readonly title = input.required<string>();
+  readonly title = input<string>('New Section');
   readonly subtitle = input<string>('');
   readonly links = input<{ label: string; route: string }[]>([]);
 }

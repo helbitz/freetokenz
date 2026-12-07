@@ -1,12 +1,14 @@
 import { Component } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { FreeAiComponent } from './free-ai/free-ai.component';
+import { HardwareProfilesComponent } from './hardware-profiles/hardware-profiles.component';
+import { WizardComponent } from './wizard/wizard.component';
 
-/** DISCOVER section — §5. Lazy-loaded. Sub-pages: free-ai, models, providers, tools, agents, rankings. */
+/** DISCOVER section — §5. Lazy-loaded. Sub-pages: free-ai, models, providers, tools, agents, rankings, hardware-profiles, wizard. */
 @Component({
   selector: 'ai-discover',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, FreeAiComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     <nav class="sub">
       <a routerLink="free-ai" routerLinkActive="active">Free AI</a>
@@ -15,6 +17,8 @@ import { FreeAiComponent } from './free-ai/free-ai.component';
       <a routerLink="tools" routerLinkActive="active">AI Tools</a>
       <a routerLink="agents" routerLinkActive="active">AI Agents</a>
       <a routerLink="rankings" routerLinkActive="active">Rankings</a>
+      <a routerLink="hardware-profiles" routerLinkActive="active">My Hardware</a>
+      <a routerLink="wizard" routerLinkActive="active">Find My AI</a>
     </nav>
     <router-outlet />
   `,

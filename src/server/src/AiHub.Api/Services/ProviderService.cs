@@ -14,6 +14,8 @@ public class ProviderService
 
     public async Task<PagedResult<ProviderSummaryDto>> ListAsync(string? q, int page, int pageSize)
     {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 100);
         var query = _db.Providers.AsNoTracking().AsQueryable();
         if (!string.IsNullOrEmpty(q))
             query = query.Where(p => EF.Functions.Like(p.Name, $"%{q}%"));

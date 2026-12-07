@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Hub — Free Tier Detector</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body class="ai-hub-popup-body">
+  <div class="ai-hub-popup">
+    <header class="ai-hub-popup-header">
+      <h1 class="ai-hub-popup-title">🤖 AI Hub</h1>
+      <p class="ai-hub-popup-subtitle">Free Tier Detector</p>
+    </header>
+
+    <div class="ai-hub-popup-search">
+      <input
+        type="text"
+        id="ai-hub-search"
+        class="ai-hub-search-input"
+        placeholder="Search models/providers..."
+        autocomplete="off"
+      >
+    </div>
+
+    <div class="ai-hub-popup-tabs">
+      <button class="ai-hub-tab ai-hub-tab-active" data-tab="detected">Detected</button>
+      <button class="ai-hub-tab" data-tab="favorites">Favorites</button>
+      <button class="ai-hub-tab" data-tab="settings">Settings</button>
+    </div>
+
+    <div id="ai-hub-tab-detected" class="ai-hub-tab-content ai-hub-tab-active">
+      <div id="ai-hub-offers-list" class="ai-hub-offers-list">
+        <!-- Populated by popup.ts -->
+      </div>
+      <div id="ai-hub-empty-state" class="ai-hub-empty-state" style="display:none">
+        <p>No offers detected yet.</p>
+        <p class="ai-hub-empty-hint">Visit an AI provider pricing page to see the badge.</p>
+      </div>
+    </div>
+
+    <div id="ai-hub-tab-favorites" class="ai-hub-tab-content" style="display:none">
+      <div id="ai-hub-favorites-list" class="ai-hub-favorites-list">
+        <p class="ai-hub-empty-text">No favorites yet. Click the ★ on any model to save it.</p>
+      </div>
+    </div>
+
+    <div id="ai-hub-tab-settings" class="ai-hub-tab-content" style="display:none">
+      <div class="ai-hub-settings">
+        <label class="ai-hub-toggle-label">
+          <span>Auto-detect on page load</span>
+          <input type="checkbox" id="ai-hub-auto-detect" checked>
+          <span class="ai-hub-toggle-switch"></span>
+        </label>
+        <label class="ai-hub-toggle-label">
+          <span>Show alternative models</span>
+          <input type="checkbox" id="ai-hub-show-alternatives" checked>
+          <span class="ai-hub-toggle-switch"></span>
+        </label>
+        <div class="ai-hub-settings-divider"></div>
+        <label class="ai-hub-setting-field">
+          <span>AI Hub API URL</span>
+          <input type="text" id="ai-hub-api-base" class="ai-hub-input" placeholder="http://localhost:5000" spellcheck="false">
+        </label>
+        <button id="ai-hub-clear-cache" class="ai-hub-btn-secondary">Clear Cache</button>
+        <button id="ai-hub-refresh-data" class="ai-hub-btn-primary">Refresh Data</button>
+      </div>
+    </div>
+
+    <footer class="ai-hub-popup-footer">
+      <span>AI Hub v1.0.0</span>
+      <span>Dark theme · Chrome Extension</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

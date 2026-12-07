@@ -5,4 +5,7 @@
     <Project Path="src/AiHub.Jobs/AiHub.Jobs.csproj" />
     <Project Path="src/AiHub.Shared/AiHub.Shared.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AiHub.Api.Tests/AiHub.Api.Tests.csproj" />
+  </Folder>
 </Solution>

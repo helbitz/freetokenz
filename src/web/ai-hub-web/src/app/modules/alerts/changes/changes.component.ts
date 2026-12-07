@@ -1,9 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+
 import { HttpClient } from '@angular/common/http';
-import { StatusBadge } from '../../../shared/components/status-badge.component';
-import { FreshnessBadge } from '../../../shared/components/freshness-badge.component';
 
 interface ChangeEvent {
   id: string;
@@ -21,7 +19,7 @@ interface ChangeEvent {
 @Component({
   selector: 'ai-changes',
   standalone: true,
-  imports: [CommonModule, RouterLink, StatusBadge, FreshnessBadge],
+  imports: [CommonModule],
   template: `
     <h2>Change Tracking</h2>
     <p class="subtitle">Public free-tier change feed (§13).</p>

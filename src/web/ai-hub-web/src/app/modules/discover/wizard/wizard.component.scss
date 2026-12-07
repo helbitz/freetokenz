@@ -1,0 +1,250 @@
+@use '@angular/material' as mat;
+
+.wizard-shell {
+  padding: 24px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.sec-head {
+  margin-bottom: 24px;
+}
+
+.sec-head h1 {
+  font-size: 32px;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+}
+
+.sub {
+  color: var(--ai-text-muted);
+  margin: 0;
+  font-size: 15px;
+}
+
+/* Progress bar */
+.progress-bar {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  overflow-x: auto;
+  padding: 8px 0;
+
+  .progress-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 70px;
+    position: relative;
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--ai-surface-elevated);
+      border: var(--ai-border);
+      color: var(--ai-text-muted);
+      margin-bottom: 4px;
+      transition: all 0.3s ease;
+    }
+
+    .step-label {
+      font-size: 10px;
+      color: var(--ai-text-faint);
+      text-align: center;
+      max-width: 70px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    &.active .step-num {
+      background: var(--ai-accent);
+      color: white;
+      border-color: var(--ai-accent);
+    }
+
+    &.active .step-label {
+      color: var(--ai-accent);
+      font-weight: 600;
+    }
+
+    &.complete .step-num {
+      background: var(--ai-accent);
+      color: white;
+      border-color: var(--ai-accent);
+    }
+
+    &.complete .step-label {
+      color: var(--ai-accent);
+    }
+  }
+}
+
+/* Step card */
+.step-card {
+  margin-bottom: 16px;
+
+  .question {
+    h3 {
+      font-size: 18px;
+      margin: 0 0 16px;
+      letter-spacing: -0.01em;
+    }
+  }
+
+  .options-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex-direction: column;
+
+    mat-radio-button {
+      margin-bottom: 4px;
+    }
+  }
+
+  .full-width {
+    width: 100%;
+  }
+}
+
+.step-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  mat-icon {
+    font-size: 16px;
+  }
+}
+
+/* Loading */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 0;
+  gap: 16px;
+
+  .muted {
+    color: var(--ai-text-muted);
+    font-size: 14px;
+  }
+}
+
+/* Error */
+.error-card {
+  mat-card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+    padding: 24px;
+  }
+
+  .error {
+    color: var(--ai-error);
+    margin: 0;
+  }
+}
+
+/* Results */
+.results-section {
+  margin-top: 24px;
+
+  h2 {
+    font-size: 24px;
+    letter-spacing: -0.02em;
+    margin: 0 0 4px;
+  }
+
+  .sub {
+    margin-bottom: 20px;
+  }
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.result-card {
+  mat-card-header {
+    margin-bottom: 8px;
+  }
+
+  .desc {
+    color: var(--ai-text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0 0 8px;
+  }
+
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--ai-text-muted);
+    font-size: 13px;
+    margin: 4px 0;
+
+    mat-icon {
+      font-size: 14px;
+    }
+  }
+
+  .reasoning {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    color: var(--ai-text);
+    font-size: 13px;
+    margin: 12px 0 0;
+    padding: 8px;
+    background: var(--ai-surface);
+    border-radius: var(--ai-radius-sm);
+
+    mat-icon {
+      font-size: 14px;
+      color: var(--ai-accent);
+      flex-shrink: 0;
+    }
+  }
+}
+
+.empty-state {
+  color: var(--ai-text-muted);
+  text-align: center;
+  padding: 24px;
+}
+
+@media (max-width: 600px) {
+  .wizard-shell {
+    padding: 12px;
+  }
+
+  .progress-bar {
+    .step-label {
+      display: none;
+    }
+  }
+
+  .results-grid {
+    grid-template-columns: 1fr;
+  }
+}

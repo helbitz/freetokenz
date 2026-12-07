@@ -1,4 +1,6 @@
+using AiHub.Api;
 using AiHub.Domain;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -48,6 +50,7 @@ public class ReportsController : ControllerBase
     /// Get a report by id (admin use).
     /// </summary>
     [HttpGet("{id:guid}")]
+    [Authorize(Roles = CurrentUser.AdminRole)]
     public async Task<IActionResult> GetReport(Guid id, CancellationToken ct)
     {
         var report = await _db.Reports.FindAsync(new object[] { id }, ct);
@@ -59,6 +62,7 @@ public class ReportsController : ControllerBase
     /// List reports (admin use).
     /// </summary>
     [HttpGet]
+    [Authorize(Roles = CurrentUser.AdminRole)]
     public async Task<IActionResult> ListReports([FromQuery] string? status, CancellationToken ct)
     {
         var query = _db.Reports.AsQueryable();
@@ -73,6 +77,7 @@ public class ReportsController : ControllerBase
     /// Update report status (admin use).
     /// </summary>
     [HttpPatch("{id:guid}")]
+    [Authorize(Roles = CurrentUser.AdminRole)]
     public async Task<IActionResult> UpdateReport(Guid id, [FromBody] UpdateReportRequest request, CancellationToken ct)
     {
         var report = await _db.Reports.FindAsync(new object[] { id }, ct);

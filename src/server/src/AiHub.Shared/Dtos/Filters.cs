@@ -14,8 +14,12 @@ public class FreeOfferFilter
     public int? MinRequestsPerDay { get; set; }
     public long? MinContextWindow { get; set; }
     public string? SortBy { get; set; } // "requests", "context", "quality"
-    public int Page { get; set; } = 1;
-    public int PageSize { get; set; } = 50;
+    private int _page = 1;
+    /// <summary>1-based page index; values &lt; 1 are clamped to 1 (prevents negative OFFSET).</summary>
+    public int Page { get => _page; set => _page = value < 1 ? 1 : value; }
+    private int _pageSize = 50;
+    /// <summary>Clamped to 1..100 so clients can't force full-table loads.</summary>
+    public int PageSize { get => _pageSize; set => _pageSize = value < 1 ? 1 : (value > 100 ? 100 : value); }
 }
 
 /// <summary>Filter parameters for the model database (IDEA §9).</summary>
@@ -29,8 +33,12 @@ public class ModelFilter
     public bool? IsVision { get; set; }
     public long? MinContextWindow { get; set; }
     public double? MinParamsB { get; set; }
-    public int Page { get; set; } = 1;
-    public int PageSize { get; set; } = 50;
+    private int _page = 1;
+    /// <summary>1-based page index; values &lt; 1 are clamped to 1 (prevents negative OFFSET).</summary>
+    public int Page { get => _page; set => _page = value < 1 ? 1 : value; }
+    private int _pageSize = 50;
+    /// <summary>Clamped to 1..100 so clients can't force full-table loads.</summary>
+    public int PageSize { get => _pageSize; set => _pageSize = value < 1 ? 1 : (value > 100 ? 100 : value); }
 }
 
 /// <summary>Filter parameters for the free-tier change history (IDEA §13).</summary>
@@ -40,6 +48,10 @@ public class ChangeEventFilter
     public string? Provider { get; set; }
     public string? Model { get; set; }
     public string? Direction { get; set; } // "increase", "decrease"
-    public int Page { get; set; } = 1;
-    public int PageSize { get; set; } = 50;
+    private int _page = 1;
+    /// <summary>1-based page index; values &lt; 1 are clamped to 1 (prevents negative OFFSET).</summary>
+    public int Page { get => _page; set => _page = value < 1 ? 1 : value; }
+    private int _pageSize = 50;
+    /// <summary>Clamped to 1..100 so clients can't force full-table loads.</summary>
+    public int PageSize { get => _pageSize; set => _pageSize = value < 1 ? 1 : (value > 100 ? 100 : value); }
 }

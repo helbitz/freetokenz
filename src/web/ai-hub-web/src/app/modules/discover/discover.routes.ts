@@ -7,6 +7,9 @@ import { ModelsComponent } from './models/models.component';
 import { ModelDetailComponent } from './models/model-detail.component';
 import { FreeAiComponent } from './free-ai/free-ai.component';
 import { FreeAiDetailComponent } from './free-ai/free-ai-detail.component';
+import { ToolsComponent } from './tools/tools.component';
+import { AgentsComponent } from './agents/agents.component';
+import { RankingsComponent } from './rankings/rankings.component';
 
 export const DISCOVER_ROUTES: Routes = [
   {
@@ -44,11 +47,11 @@ export const DISCOVER_ROUTES: Routes = [
         title: 'Model', subtitle: 'Model detail (§9).' } },
       { path: 'free-ai/:id', component: FreeAiDetailComponent, data: {
         title: 'Free AI Detail', subtitle: 'Free offer detail (§7).' } },
-      { path: 'tools', component: SectionPlaceholder, data: {
+      { path: 'tools', component: ToolsComponent, data: {
         title: 'AI Tools', subtitle: 'AI software directory (§20).' } },
-      { path: 'agents', component: SectionPlaceholder, data: {
+      { path: 'agents', component: AgentsComponent, data: {
         title: 'AI Agents', subtitle: 'Agent directory (§21).' } },
-      { path: 'rankings', component: SectionPlaceholder, data: {
+      { path: 'rankings', component: RankingsComponent, data: {
         title: 'Rankings', subtitle: 'Transparent dynamic rankings (§35).' } }
     ]
   }

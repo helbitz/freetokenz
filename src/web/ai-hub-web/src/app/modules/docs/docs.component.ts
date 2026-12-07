@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -31,17 +31,17 @@ type ApiDoc = {
   template: `
     <section class="page">
       <h1>Public API</h1>
-      <p *ngIf="loading">Loading API docs...</p>
-      <p *ngIf="error" class="error">{{ error }}</p>
+      <p *ngIf="loading()">Loading API docs...</p>
+      <p *ngIf="error()" class="error">{{ error() }}</p>
 
-      <div *ngIf="docs" class="docs">
+      <div *ngIf="docs() as docs" class="docs">
         <p><strong>Version:</strong> {{ docs.version }}</p>
         <p><strong>Base URL:</strong> <code>{{ docs.baseUrl }}</code></p>
 
         <div class="block">
           <h3>Authentication</h3>
           <p>Header: <code>{{ docs.authentication.header }}</code></p>
-          <p><a routerLink="/api/keys" routerLinkActive="active">Get an API key</a></p>
+          <p class="muted">API keys are issued via <code>POST /api/keys</code> — self-service UI coming with account features.</p>
           <p class="muted">{{ docs.authentication.note }}</p>
         </div>
 
@@ -80,18 +80,18 @@ type ApiDoc = {
 })
 export class DocsComponent {
   http = inject(HttpClient);
-  docs: ApiDoc | null = null;
-  loading = true;
-  error: string | null = null;
+  docs = signal<ApiDoc | null>(null);
+  loading = signal(true);
+  error = signal<string | null>(null);
 
   constructor() {
     this.http.get<ApiResponse<ApiDoc>>('/api/docs/public-api').subscribe({
       next: (response) => {
-        if (response.success && response.data) this.docs = response.data;
-        else this.error = 'Failed to load API docs.';
-        this.loading = false;
+        if (response.success && response.data) this.docs.set(response.data);
+        else this.error.set('Failed to load API docs.');
+        this.loading.set(false);
       },
-      error: () => { this.error = 'Failed to load API docs.'; this.loading = false; }
+      error: () => { this.error.set('Failed to load API docs.'); this.loading.set(false); }
     });
   }
 }

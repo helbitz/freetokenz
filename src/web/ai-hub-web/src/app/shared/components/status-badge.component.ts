@@ -22,11 +22,12 @@ import { CommonModule } from '@angular/common';
     .badge--free    { color: var(--ai-free);    background: var(--ai-free-bg); }
     .badge--limited { color: var(--ai-limited); background: var(--ai-limited-bg); }
     .badge--removed { color: var(--ai-removed); background: var(--ai-removed-bg); }
+    .badge--paid    { color: var(--ai-paid);    background: var(--ai-paid-bg); }
     .badge--info    { color: var(--ai-info);    background: var(--ai-info-bg); }
   `]
 })
 export class StatusBadge {
-  /** kind: 'free' | 'limited' | 'removed' | 'info' (§43). */
-  readonly kind = input<'free' | 'limited' | 'removed' | 'info'>('info');
+  /** kind: 'free' | 'limited' | 'removed' | 'info' | 'api' | 'link' (§43). */
+  readonly kind = input<'free' | 'limited' | 'removed' | 'paid' | 'info' | 'api' | 'link'>('info');
   readonly label = input.required<string>();
 }

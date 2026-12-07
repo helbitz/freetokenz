@@ -1,0 +1,74 @@
+{
+  "manifest_version": 3,
+  "name": "AI Hub — Free Tier Detector",
+  "version": "1.0.0",
+  "description": "Detects AI provider/model pages and shows free tier info, pricing, community rating, and alternatives directly in your browser.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "*://platform.openai.com/*",
+    "*://openai.com/*",
+    "*://anthropic.com/*",
+    "*://deepmind.com/*",
+    "*://developers.google.com/*",
+    "*://aws.amazon.com/*",
+    "*://azure.microsoft.com/*",
+    "*://cohere.com/*",
+    "*://mistral.ai/*",
+    "*://huggingface.co/*",
+    "*://together.ai/*",
+    "*://groq.com/*",
+    "*://perplexity.ai/*",
+    "*://openrouter.ai/*",
+    "http://localhost:5000/*",
+    "https://api.freetokenz.dev/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://platform.openai.com/*",
+        "*://openai.com/*",
+        "*://anthropic.com/*",
+        "*://deepmind.com/*",
+        "*://developers.google.com/*",
+        "*://aws.amazon.com/*",
+        "*://azure.microsoft.com/*",
+        "*://cohere.com/*",
+        "*://mistral.ai/*",
+        "*://huggingface.co/*",
+        "*://together.ai/*",
+        "*://groq.com/*",
+        "*://perplexity.ai/*",
+        "*://openrouter.ai/*"
+      ],
+      "js": ["content-script.js"],
+      "css": ["popup.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AI Hub — Free Tier Detector",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/*", "popup.css"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

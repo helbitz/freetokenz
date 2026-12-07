@@ -23,4 +23,6 @@
 
 .spacer { flex: 1 1 auto; }
 
+.session-name { font-size: 14px; color: var(--ai-text-muted); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 .ai-content { max-width: 1280px; margin: 0 auto; padding: 24px 16px 64px; }

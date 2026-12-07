@@ -14,7 +14,7 @@ interface ModelDetail {
   developer: string | null;
   family: string | null;
   releaseDate: string | null;
-  architecture: string;
+  architecture: { type: string; parameterCount: number | null; contextLength: number | null } | string;
   parameterCountB: number | null;
   activeParametersB: number | null;
   contextWindow: number | null;
@@ -27,6 +27,11 @@ interface ModelDetail {
   providerOffers: ProviderOffers[];
   quantizations: QuantizationInfo[];
   benchmarks: BenchmarkScore[];
+  localRequirements: { name: string; minimum: string; recommended: string }[] | null;
+  runLocally: { description: string } | null;
+  reviews: { author: string; rating: number }[] | null;
+  discussions: { id: string; title: string }[] | null;
+  versions: { name: string }[] | null;
 }
 
 interface ProviderOffers {
@@ -165,6 +170,64 @@ interface BenchmarkScore {
             <span class="q-meta">{{ q.estimatedVramGb ? (q.estimatedVramGb + 'GB VRAM') : '' }} {{ q.estimatedRamGb ? ('· ' + q.estimatedRamGb + 'GB RAM') : '' }}</span>
           </div>
         </div>
+      </section>
+
+      <!-- Architecture -->
+      <section *ngIf="m.architecture && typeof m.architecture === 'object'">
+        <h3>Architecture</h3>
+        <div class="architecture">
+          <span class="arch-item"><strong>Type:</strong> {{ m.architecture?.type ?? '—' }}</span>
+          <span class="arch-item"><strong>Parameters:</strong> {{ m.architecture?.parameterCount ? m.architecture.parameterCount + 'B' : '—' }}</span>
+          <span class="arch-item"><strong>Context:</strong> {{ m.architecture?.contextLength ? m.architecture.contextLength + ' tokens' : '—' }}</span>
+        </div>
+      </section>
+
+      <!-- Local Requirements -->
+      <section *ngIf="(m.localRequirements?.length ?? 0) > 0">
+        <h3>Local Requirements</h3>
+        <table class="requirements">
+          <thead><tr><th>Component</th><th>Minimum</th><th>Recommended</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let r of m.localRequirements">
+              <td>{{ r.name }}</td>
+              <td>{{ r.minimum }}</td>
+              <td>{{ r.recommended }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Run Locally -->
+      <section *ngIf="m.runLocally">
+        <h3>Run Locally</h3>
+        <div class="run-locally">
+          <p>{{ m.runLocally.description }}</p>
+          <a [routerLink]="['/local-ai/can-i-run-it']" [queryParams]="{ model: m.slug }">Check Compatibility</a>
+        </div>
+      </section>
+
+      <!-- Reviews -->
+      <section *ngIf="(m.reviews?.length ?? 0) > 0">
+        <h3>Reviews</h3>
+        <div class="reviews">
+          <div *ngFor="let r of m.reviews">
+            <span>{{ r.author }}</span> {{ r.rating }}/5
+          </div>
+        </div>
+      </section>
+
+      <!-- Discussions -->
+      <section *ngIf="(m.discussions?.length ?? 0) > 0">
+        <h3>Discussions</h3>
+        <div *ngFor="let d of m.discussions"><a [routerLink]="['/community/discussions', d.id]">{{ d.title }}</a></div>
+      </section>
+
+      <!-- Versions -->
+      <section *ngIf="(m.versions?.length ?? 0) > 0">
+        <h3>Versions</h3>
+        <ul>
+          <li *ngFor="let v of m.versions">{{ v.name }}</li>
+        </ul>
       </section>
 
       <!-- Cross-links -->

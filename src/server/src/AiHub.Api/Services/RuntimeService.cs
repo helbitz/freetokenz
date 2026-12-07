@@ -19,7 +19,7 @@ public class RuntimeService
             {
                 Id = r.Id, Slug = r.Slug, Name = r.Name, Description = r.Description,
                 SupportsWindows = r.SupportsWindows, SupportsLinux = r.SupportsLinux,
-                SupportsMacos = r.SupportsAppleSilicon, SupportsNvidia = r.SupportsNvidia,
+                SupportsMacos = r.SupportsMacos, SupportsNvidia = r.SupportsNvidia,
                 SupportsAmd = r.SupportsAmd, SupportsIntel = r.SupportsIntel,
                 SupportsAppleSilicon = r.SupportsAppleSilicon, MultiGpu = r.MultiGpu,
                 ToolCalling = r.ToolCalling, InstallationDifficulty = r.InstallationDifficulty,
@@ -37,7 +37,7 @@ public class RuntimeService
         {
             Id = r.Id, Slug = r.Slug, Name = r.Name, Description = r.Description,
             SupportsWindows = r.SupportsWindows, SupportsLinux = r.SupportsLinux,
-            SupportsMacos = r.SupportsAppleSilicon, SupportsNvidia = r.SupportsNvidia,
+            SupportsMacos = r.SupportsMacos, SupportsNvidia = r.SupportsNvidia,
             SupportsAmd = r.SupportsAmd, SupportsIntel = r.SupportsIntel,
             SupportsAppleSilicon = r.SupportsAppleSilicon, MultiGpu = r.MultiGpu,
             ToolCalling = r.ToolCalling, InstallationDifficulty = r.InstallationDifficulty,

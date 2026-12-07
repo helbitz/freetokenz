@@ -17,7 +17,7 @@ public class ModelService
 
     public ModelService(ApplicationDbContext db) => _db = db;
 
-    public async Task<PagedResult<ModelSummaryDto>> ListAsync(ModelFilter f)
+    public virtual async Task<PagedResult<ModelSummaryDto>> ListAsync(ModelFilter f)
     {
         var query = _db.Models.AsNoTracking().AsQueryable();
         if (!string.IsNullOrWhiteSpace(f.Query))
@@ -59,7 +59,7 @@ public class ModelService
         return new PagedResult<ModelSummaryDto>(items, total, f.Page, f.PageSize);
     }
 
-    public async Task<ModelDetailDto?> GetBySlugAsync(string slug)
+    public virtual async Task<ModelDetailDto?> GetBySlugAsync(string slug)
     {
         var m = await _db.Models.AsNoTracking()
             .Include(x => x.Capabilities).ThenInclude(c => c.Capability)

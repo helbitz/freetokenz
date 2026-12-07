@@ -1,22 +1,14 @@
 import { Routes } from '@angular/router';
 import { SectionPlaceholder } from '../../shared/components/section-placeholder.component';
 import { PricingComponent } from './pricing.component';
-import { CompareComponent } from '../../compare/compare-view.component';
+import { FreeTiersComponent } from './free-tiers/free-tiers.component';
+import { ModelsCompareComponent } from './models-compare/models-compare.component';
+import { HardwareCompareComponent } from './hardware-compare/hardware-compare.component';
 
 export const COMPARE_ROUTES: Routes = [
-  { path: '', component: SectionPlaceholder, data: {
-    title: 'Compare',
-    subtitle: 'Compare pricing, free tiers, models, and hardware (§12, §34).',
-    links: [
-      { label: 'API Pricing', route: 'pricing' },
-      { label: 'Free Tiers', route: 'free-tiers' },
-      { label: 'Models', route: 'models' },
-      { label: 'Hardware', route: 'hardware' },
-      { label: 'Cloud vs Local', route: 'cloud-vs-local' }
-    ]
-  } },
-  { path: 'pricing', component: PricingComponent, data: {
-    title: 'Pricing Comparison', subtitle: 'Compare input/output costs across providers (§12).' } },
-  { path: 'compare', component: CompareComponent, data: {
-    title: 'Compare', subtitle: 'Side-by-side comparison (§34).' } }
+  { path: '', redirectTo: 'pricing', pathMatch: 'full' },
+  { path: 'pricing', component: PricingComponent, data: { title: 'Pricing', subtitle: 'Compare free tiers across providers (§7, §11).' } },
+  { path: 'free-tiers', component: FreeTiersComponent, data: { title: 'Free Tiers', subtitle: 'Free tier comparison across providers (§7).' } },
+  { path: 'models', component: ModelsCompareComponent, data: { title: 'Models', subtitle: 'Compare models side-by-side (§9).' } },
+  { path: 'hardware', component: HardwareCompareComponent, data: { title: 'Hardware', subtitle: 'GPU and accelerator comparison for local AI (§23).' } }
 ];

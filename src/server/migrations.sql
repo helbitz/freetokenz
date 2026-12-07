@@ -1407,7 +1407,191 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260830201923_InitialCreate') THEN
     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20260830201923_InitialCreate', '10.0.3');
+    VALUES ('20260830201923_InitialCreate', '10.0.4');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261024151715_AddWikiNotificationReportTables') THEN
+    ALTER TABLE "Providers" ADD "AffiliateUrl" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261024151715_AddWikiNotificationReportTables') THEN
+    ALTER TABLE "Providers" ADD "IsSponsored" boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261024151715_AddWikiNotificationReportTables') THEN
+    ALTER TABLE "NewsArticles" ADD "Confidence" integer NOT NULL DEFAULT 0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261024151715_AddWikiNotificationReportTables') THEN
+    ALTER TABLE "FreeOffers" ADD "AffiliateUrl" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261024151715_AddWikiNotificationReportTables') THEN
+    ALTER TABLE "FreeOffers" ADD "IsSponsored" boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261024151715_AddWikiNotificationReportTables') THEN
+    CREATE TABLE "CandidateChanges" (
+        "Id" uuid NOT NULL,
+        "Source" text NOT NULL,
+        "SourceUrl" text,
+        "TargetType" text NOT NULL,
+        "TargetId" uuid,
+        "ProposedChange" text NOT NULL,
+        "ProposedOldValue" text,
+        "ProposedNewValue" text,
+        "Confidence" integer,
+        "Status" text NOT NULL,
+        "DetectedAtUtc" timestamp with time zone NOT NULL,
+        "ApprovedById" uuid,
+        "ApprovedAtUtc" timestamp with time zone,
+        "CreatedAtUtc" timestamp with time zone NOT NULL,
+        "UpdatedAtUtc" timestamp with time zone NOT NULL,
+        CONSTRAINT "PK_CandidateChanges" PRIMARY KEY ("Id")
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261024151715_AddWikiNotificationReportTables') THEN
+    CREATE TABLE "Notifications" (
+        "Id" uuid NOT NULL,
+        "UserId" uuid NOT NULL,
+        "AlertId" uuid,
+        "EventType" text NOT NULL,
+        "Message" text NOT NULL,
+        "IsRead" boolean NOT NULL,
+        "CreatedAtUtc" timestamp with time zone NOT NULL,
+        "UpdatedAtUtc" timestamp with time zone NOT NULL,
+        CONSTRAINT "PK_Notifications" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_Notifications_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261024151715_AddWikiNotificationReportTables') THEN
+    CREATE TABLE "Reports" (
+        "Id" uuid NOT NULL,
+        "EntityType" text NOT NULL,
+        "EntityId" uuid,
+        "Reason" text NOT NULL,
+        "Details" text,
+        "Status" text NOT NULL,
+        "ResolutionNote" text,
+        "ReporterUserId" uuid,
+        "CreatedAtUtc" timestamp with time zone NOT NULL,
+        "UpdatedAtUtc" timestamp with time zone NOT NULL,
+        CONSTRAINT "PK_Reports" PRIMARY KEY ("Id")
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261024151715_AddWikiNotificationReportTables') THEN
+    CREATE TABLE "WikiEntries" (
+        "Id" uuid NOT NULL,
+        "Slug" text NOT NULL,
+        "Term" text NOT NULL,
+        "Definition" text,
+        "Category" text,
+        "SeeAlso" text[] NOT NULL,
+        "CreatedAtUtc" timestamp with time zone NOT NULL,
+        "UpdatedAtUtc" timestamp with time zone NOT NULL,
+        CONSTRAINT "PK_WikiEntries" PRIMARY KEY ("Id")
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261024151715_AddWikiNotificationReportTables') THEN
+    CREATE INDEX "IX_CandidateChanges_DetectedAtUtc" ON "CandidateChanges" ("DetectedAtUtc");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261024151715_AddWikiNotificationReportTables') THEN
+    CREATE INDEX "IX_CandidateChanges_Status" ON "CandidateChanges" ("Status");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261024151715_AddWikiNotificationReportTables') THEN
+    CREATE INDEX "IX_Notifications_UserId" ON "Notifications" ("UserId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261024151715_AddWikiNotificationReportTables') THEN
+    CREATE INDEX "IX_WikiEntries_Category" ON "WikiEntries" ("Category");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261024151715_AddWikiNotificationReportTables') THEN
+    CREATE UNIQUE INDEX "IX_WikiEntries_Slug" ON "WikiEntries" ("Slug");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261024151715_AddWikiNotificationReportTables') THEN
+    CREATE INDEX "IX_WikiEntries_Term" ON "WikiEntries" ("Term");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261024151715_AddWikiNotificationReportTables') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261024151715_AddWikiNotificationReportTables', '10.0.4');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261024154525_UniqueUserEmail') THEN
+    CREATE UNIQUE INDEX "IX_Users_Email" ON "Users" ("Email");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261024154525_UniqueUserEmail') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261024154525_UniqueUserEmail', '10.0.4');
     END IF;
 END $EF$;
 COMMIT;

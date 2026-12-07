@@ -4,8 +4,6 @@ import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { ApiClient } from '../../../core/api-client';
 import { ApiResponse } from '../../../shared/models/api-response';
-import { StatusBadge } from '../../../shared/components/status-badge.component';
-import { FreshnessBadge } from '../../../shared/components/freshness-badge.component';
 
 interface RuntimeItem {
   id: string;
@@ -26,7 +24,7 @@ interface RuntimeItem {
 @Component({
   selector: 'ai-runtimes',
   standalone: true,
-  imports: [CommonModule, RouterLink, StatusBadge, FreshnessBadge],
+  imports: [CommonModule, RouterLink],
   template: `
     <h2>Runtimes</h2>
     <p class="subtitle">Local inference runtimes — llama.cpp, Ollama, LM Studio, vLLM, MLX, and more (§19).</p>
